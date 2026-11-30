@@ -4,7 +4,7 @@
 
 A button that copies a text to the clipboard in one click: a native Custom Element (the `gc-` prefix avoids name clashes with other libraries), with no framework or dependency, accessible, with visual and spoken feedback. It is part of the [gc-components](https://github.com/slone/gc-components) family, with [`<gc-toggle-switch>`](../gc-toggle-switch/) and [`<gc-segmented-control>`](../gc-segmented-control/), and follows the same conventions.
 
-By default it blends into the text: a dotted underline and a small "copy" icon (two overlapping sheets). On hover or keyboard focus, a tooltip says "Copy"; after a click, the icon turns into a check mark and the tooltip says "Copied!".
+By default it blends into the text: a dotted underline and a small "copy" icon (two overlapping sheets). On hover or keyboard focus, a tooltip says "Copy"; after a click, the icon turns into a check mark and the tooltip says "Copied!". It can also copy formatted HTML or an image, and mask a secret while copying it whole.
 
 ![Preview of the demo page: codes, e-mail address and colours with their copy icon, an API key field, a code block and styled variants](docs/preview.png)
 
@@ -67,12 +67,44 @@ What is copied, in this order:
 
 Without text, the element shows only the icon, with a 24 × 24 px target: give it an `aria-label`.
 
+### Formats: text, HTML, image
+
+`format` sets what goes on the clipboard:
+
+| `format` | Clipboard | Source |
+|---|---|---|
+| `text` (default) | plain text | as above |
+| `html` | HTML **and** a plain-text version: pasting into a mail or a word processor keeps bold, links and tables; pasting into a plain field gives clean text | the element's own content, the content of the element named by `for` (or of a `<template>`), or an HTML string in `value` |
+| `image` | a PNG image | an `<img>`, `<canvas>` or `<svg>` inside the element or named by `for` (or its first descendant of these types), or an image URL in `value` |
+
+```html
+<div id="card"><strong>Ada Lovelace</strong><br><a href="https://example.com/ada">example.com/ada</a></div>
+<gc-copy-button format="html" for="card">Copy the card</gc-copy-button>
+
+<canvas id="chart" width="480" height="240"></canvas>
+<gc-copy-button format="image" for="chart" aria-label="Copy the chart"></gc-copy-button>
+
+<gc-copy-button format="image"><img src="logo.png" alt="Our logo"></gc-copy-button>
+```
+
+Images are always copied as PNG, the only image type all browsers accept in the clipboard (current Chrome, Edge, Safari and Firefox): JPEG, WebP, SVG and canvases are redrawn. An `<svg>` is drawn at twice its displayed size, with its `currentColor`; styles from the page's stylesheets are not carried over, so style it with attributes. An image from another origin must be served with CORS (`crossorigin` attribute on the `<img>`), or the browser forbids reading it. There is no fallback for images: without `ClipboardItem` (old browsers, plain-HTTP pages), the button shows the error state. HTML does have a fallback.
+
+### Masked values
+
+`masked` shows the first 4 characters followed by bullets (`sk_l••••••••`) instead of the text; `masked="2"` shows 2. The full text is still copied. Screen readers hear "Copy hidden value", never the secret. The text stays in the page's DOM: this hides it from people looking at the screen, it is not a protection.
+
+```html
+<gc-copy-button masked>sk_live_51HxQ2eLkd93ZpQ</gc-copy-button>
+```
+
 ## Attributes
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string | — | Text to copy instead of the element's own text. |
-| `for` | id | — | Copies the value or text of that element. |
+| `value` | string | — | What to copy instead of the element's own content: a text, an HTML string (`format="html"`) or an image URL (`format="image"`). |
+| `for` | id | — | Copies from that element: a form field's value, else its text, HTML or image. |
+| `format` | `text` \| `html` \| `image` | `text` | What goes on the clipboard (see [Formats](#formats-text-html-image)). |
+| `masked` | boolean (or a number) | `false` | Shows the first 4 (or that number of) characters and bullets instead of the text. |
 | `disabled` | boolean | `false` | Cannot be used; not focusable. |
 | `icon` | `end` \| `start` \| `none` | `end` | Position of the icon, or no icon. |
 | `feedback-duration` | number (ms) | `2000` | How long the "Copied!" feedback stays. |
@@ -86,9 +118,11 @@ Without text, the element shows only the icon, with a 24 × 24 px target: give i
 | `htmlFor` | Reflects `for`, as `<label>.htmlFor`. |
 | `disabled`, `icon`, `feedbackDuration` | Reflect the attributes. |
 | `target` (read-only) | The element named by `for`, or `null`. |
-| `textToCopy` (read-only) | The text a copy would put on the clipboard now. |
+| `format`, `masked` | Reflect the attributes. |
+| `textToCopy` (read-only) | The plain text a copy would put on the clipboard now (the plain-text version with `html`, `""` with `image`). |
+| `htmlToCopy` (read-only) | The HTML a copy with `format="html"` would put on the clipboard now. |
 | `copy()` | Copies, shows the feedback, fires the events. Returns a `Promise<boolean>`. Browsers only allow it during a user action (in a `click` or `keydown` handler). |
-| `CopyButton.registerMessages(lang, { copy, copied, failed })` | Adds or overrides the texts for a language. |
+| `CopyButton.registerMessages(lang, { copy, copied, failed, masked, image })` | Adds or overrides the texts for a language. |
 
 ```js
 // German texts, for every button of the page in lang="de"
@@ -103,8 +137,8 @@ Both bubble and are composed (they cross shadow roots).
 
 | Event | `detail` | When |
 |---|---|---|
-| `copy-success` | `{ text }` | The text is on the clipboard. |
-| `copy-error` | `{ text, error }` | The browser refused (no permission, no user action, no clipboard). |
+| `copy-success` | `{ format, text, html?, blob? }` | The content is on the clipboard. `html` with `format="html"`, `blob` (the PNG) with `format="image"`. |
+| `copy-error` | `{ format, text, error }` | The browser refused (no permission, no user action, no clipboard, image not loaded or from another origin without CORS). |
 
 ```js
 document.addEventListener('copy-success', (e) => analytics.track('copy', { text: e.detail.text }));
@@ -125,6 +159,7 @@ document.addEventListener('copy-success', (e) => analytics.track('copy', { text:
 | `--copy-hover-color` | text colour | Text and icon colour on hover. |
 | `--copy-success-color` | green `#1a7f37` / `#3fb950` | Check mark after a copy. |
 | `--copy-error-color` | red `#c62828` / `#ff8a80` | Cross and tooltip after a failure. |
+| `--copy-flash-color` | success colour at 45 % | Ring that pulses around the element after a copy; `transparent` turns it off. |
 | `--copy-focus-color` | `#0b57d0` / `#a8c7fa` | Focus ring. |
 | `--copy-tooltip-background` | `#1b1d22` / `#e6e8ec` | Tooltip background. |
 | `--copy-tooltip-color` | `#fff` / `#16181d` | Tooltip text. |
@@ -157,6 +192,7 @@ gc-copy-button.brand {
 |---|---|
 | `::part(icon)` | The icon box (copy, check mark and cross icons). |
 | `::part(tooltip)` | The "Copy" / "Copied!" bubble. `gc-copy-button::part(tooltip) { display: none }` removes it. |
+| `::part(masked)` | The characters and bullets shown with `masked`. |
 | `:state(copied)` | For `feedback-duration` ms after a copy. |
 | `:state(error)` | For `feedback-duration` ms after a failure. |
 | `:state(icon-only)` | The element has no text. |
@@ -189,9 +225,10 @@ gc-copy-button:not(:defined) { text-decoration: underline dotted; text-underline
 ## Accessibility
 
 - **Role and name**: `role="button"` through `ElementInternals`, without adding ARIA attributes to the DOM. The default name says what the button does and keeps the visible text (WCAG 2.5.3, *Label in Name*): "Copy FR-2026-11-4821" when it copies its own text, its text ("Copy the invitation link") when it copies something else, "Copy" when it has no text. An `aria-label` on the element replaces it.
-- **Keyboard**: in the tab order (`tabindex="0"`, unless the page sets its own); **Enter** copies on key press, **Space** on release, as a native button. Enter does not submit the surrounding form and Space does not scroll.
+- **Keyboard**: in the tab order (`tabindex="0"`, unless the page sets its own); **Enter** copies on key press, **Space** on release, as a native button. Enter does not submit the surrounding form and Space does not scroll. **Ctrl+C / ⌘C** also copies while the button has the focus, unless some text is selected (the browser then copies the selection). **Escape** hides the tooltip (WCAG 1.4.13).
 - **Feedback for everyone**: visual (check mark, colour and "Copied!" tooltip, not colour alone) and spoken: a polite live region (`role="status"`) announces "Copied!" or "Copy failed", and again on each new copy. The texts follow the closest `lang` attribute (English and French built in), and update when it changes.
-- **Hint**: the "Copy" tooltip appears on hover (after 400 ms, so it does not flash) and on keyboard focus. It is not needed to understand the button: the name already says it.
+- **Hint**: the "Copy" tooltip appears on hover (after 400 ms, so it does not flash) and on keyboard focus. It is not needed to understand the button: the name already says it. Where the Popover API exists (current browsers), the tooltip is shown in the top layer: it is never cut off by a container with `overflow: hidden`, shows above modal dialogs, moves below the element when there is no room above, and stays inside the window horizontally.
+- **After a copy**, besides the check mark and the tooltip, a ring pulses briefly around the element (`--copy-flash-color`).
 - **Text selection** is preserved: selecting part of the text with the mouse does not copy it.
 - **Visible focus**: a ring for keyboard navigation only (`:focus-visible`), and the underline becomes solid.
 - **Target size**: icon-only buttons are at least 24 × 24 px (WCAG 2.5.8). Inside a sentence, the target is the text itself (inline exception).
@@ -202,17 +239,17 @@ gc-copy-button:not(:defined) { text-decoration: underline dotted; text-underline
 
 ## How the copy works
 
-The component uses the asynchronous Clipboard API (`navigator.clipboard.writeText`). When it is missing (page served over plain HTTP, old browser) or refused, it falls back to a hidden `<textarea>` selected and copied with `document.execCommand('copy')`. The textarea is placed in the element's shadow root, so the fallback also works inside a modal `<dialog>` and gives the focus back afterwards. When both fail, the button shows the error state and fires `copy-error`.
+For text, the component uses the asynchronous Clipboard API (`navigator.clipboard.writeText`); for HTML and images, `navigator.clipboard.write` with a `ClipboardItem`. When it is missing (page served over plain HTTP, old browser) or refused, text and HTML fall back to a hidden `<textarea>` selected and copied with `document.execCommand('copy')` (with HTML, the `copy` event adds the HTML version). The textarea is placed in the element's shadow root, so the fallback also works inside a modal `<dialog>` and gives the focus back afterwards. When both fail, the button shows the error state and fires `copy-error`.
 
 Browsers allow writing to the clipboard only during a user action: clicks and key presses on the button qualify, as do calls to `copy()` from your own `click` handler. A `copy()` call from a timer or after a network request may be refused (Safari, Firefox).
 
 ## TypeScript
 
-`gc-copy-button.d.ts` sits next to the module and is picked up when you import it. `document.querySelector('gc-copy-button')` is then typed as `CopyButton | null`, and `addEventListener('copy-success', …)` receives a `CustomEvent<{ text: string }>`.
+`gc-copy-button.d.ts` sits next to the module and is picked up when you import it. `document.querySelector('gc-copy-button')` is then typed as `CopyButton | null`, and `addEventListener('copy-success', …)` receives a `CustomEvent<CopySuccessDetail>`.
 
 ## Browser support
 
-Current versions of Chrome/Edge, Firefox and Safari (2024 and later): Custom Elements, Shadow DOM, `ElementInternals` with ARIA reflection, `CustomStateSet` (`:state()`), `adoptedStyleSheets`, `light-dark()`, `color-mix()`.
+Current versions of Chrome/Edge, Firefox and Safari (2024 and later): Custom Elements, Shadow DOM, `ElementInternals` with ARIA reflection, `CustomStateSet` (`:state()`), `adoptedStyleSheets`, `light-dark()`, `color-mix()`; the Popover API for the tooltip (without it, the tooltip is placed above the icon, inside the element); `ClipboardItem` for HTML and images.
 
 ## Files
 

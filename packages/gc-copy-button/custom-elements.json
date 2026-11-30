@@ -8,7 +8,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A button that copies a text to the clipboard: its own text by default, the\n`value` attribute, or the content of the element named by `for`.",
+          "description": "A button that copies to the clipboard: its own text by default, the `value`\nattribute, or the content of the element named by `for`; as plain text,\nformatted HTML or a PNG image.",
           "name": "CopyButton",
           "cssProperties": [
             {
@@ -53,6 +53,10 @@
               "name": "--copy-error-color"
             },
             {
+              "description": "Colour of the ring that pulses around the element after a copy (`transparent` to turn it off).",
+              "name": "--copy-flash-color"
+            },
+            {
               "description": "Focus ring colour.",
               "name": "--copy-focus-color"
             },
@@ -78,11 +82,15 @@
             {
               "description": "The bubble that says \"Copy\", then \"Copied!\".",
               "name": "tooltip"
+            },
+            {
+              "description": "The bullets shown instead of the text with `masked`.",
+              "name": "masked"
             }
           ],
           "slots": [
             {
-              "description": "The visible text. Copied unless `value` or `for` is set. May be empty (icon only).",
+              "description": "The visible content. Copied unless `value` or `for` is set. May be empty (icon only).",
               "name": ""
             },
             {
@@ -113,7 +121,7 @@
                 {
                   "name": "entries",
                   "type": {
-                    "text": "{ copy?: string, copied?: string, failed?: string }"
+                    "text": "{ copy?: string, copied?: string, failed?: string, masked?: string, image?: string }"
                   }
                 }
               ],
@@ -122,7 +130,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "Text to copy instead of the element's own text. `null` when the attribute is absent.",
+              "description": "What to copy instead of the element's own content: a text, an HTML string\n(format html) or an image URL (format image). `null` when the attribute is absent.",
               "type": {
                 "text": "string | null"
               },
@@ -135,6 +143,26 @@
               "type": {
                 "text": "string"
               }
+            },
+            {
+              "kind": "field",
+              "name": "format",
+              "description": "What goes on the clipboard: `text` (default), `html` or `image` (PNG).",
+              "type": {
+                "text": "'text' | 'html' | 'image'"
+              },
+              "attribute": "format"
+            },
+            {
+              "kind": "field",
+              "name": "masked",
+              "description": "Shows the first characters followed by bullets instead of the text. The full text is still copied.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "masked"
             },
             {
               "kind": "field",
@@ -177,7 +205,16 @@
             {
               "kind": "field",
               "name": "textToCopy",
-              "description": "The text that a copy would put on the clipboard right now.",
+              "description": "The plain text that a copy would put on the clipboard right now (with\nformat html, the plain-text version; with format image, an empty string).",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "htmlToCopy",
+              "description": "The HTML that a copy with format html would put on the clipboard right now.",
               "type": {
                 "text": "string"
               },
@@ -186,7 +223,7 @@
             {
               "kind": "method",
               "name": "copy",
-              "description": "Copies `textToCopy` to the clipboard, shows the feedback and fires\n`copy-success` or `copy-error`. Browsers only allow it during a user\naction (a click, a key press): call it from such an event handler.\nDoes nothing and resolves to `false` when the button is disabled.",
+              "description": "Copies to the clipboard (as set by `format`), shows the feedback and fires\n`copy-success` or `copy-error`. Browsers only allow it during a user\naction (a click, a key press): call it from such an event handler.\nDoes nothing and resolves to `false` when the button is disabled.",
               "return": {
                 "type": {
                   "text": "Promise<boolean>"
@@ -205,14 +242,14 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The text was copied. `detail.text` is the copied text. Bubbles and is composed."
+              "description": "The content was copied. `detail`: `{ format, text, html?, blob? }`. Bubbles and is composed."
             },
             {
               "name": "copy-error",
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The text could not be copied. `detail.text`, `detail.error`. Bubbles and is composed."
+              "description": "The content could not be copied. `detail`: `{ format, text, error }`. Bubbles and is composed."
             }
           ],
           "attributes": [
@@ -221,7 +258,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Text to copy, instead of the element's own text.",
+              "description": "What to copy, instead of the element's own content: a text, an HTML string (format html) or an image URL (format image).",
               "fieldName": "value"
             },
             {
@@ -229,7 +266,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Id of an element whose value (form fields) or text content is copied."
+              "description": "Id of the element to copy from: the value of a form field, else its text, HTML or image."
             },
             {
               "name": "disabled",
@@ -247,6 +284,23 @@
               },
               "description": "Position of the icon, or none. Defaults to end.",
               "fieldName": "icon"
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "'text' | 'html' | 'image'"
+              },
+              "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, or a PNG image.",
+              "fieldName": "format"
+            },
+            {
+              "name": "masked",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the first characters followed by bullets instead of the text (format text). The full text is still copied.",
+              "fieldName": "masked",
+              "default": "false"
             },
             {
               "type": {
@@ -278,7 +332,11 @@
           },
           "tagName": "gc-copy-button",
           "customElement": true,
-          "summary": "Click or press Enter / Space to copy a text to the clipboard."
+          "summary": "Click or press Enter / Space to copy a text, HTML or an image to the clipboard."
+        },
+        {
+          "kind": "variable",
+          "name": "format"
         }
       ],
       "exports": [

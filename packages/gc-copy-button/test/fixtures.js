@@ -1,29 +1,70 @@
 // Fixtures of <gc-copy-button>: the shared ones, plus a fake clipboard.
 //
 // The real clipboard cannot be read the same way in every browser (and not at
-// all in headless WebKit), so navigator.clipboard.writeText and
+// all in headless WebKit), so navigator.clipboard.writeText / write and
 // document.execCommand are replaced before the page loads. Each test chooses
 // how they behave with `clipboard(page, { api, exec })`.
 import { createTest as createBaseTest, expect, ORIGIN } from '../../gc-base/test/fixtures.js';
 
 function fakeClipboard() {
   window.__copied = [];
+  window.__items = [];
   window.__exec = [];
   window.__clipboard = { api: 'ok', exec: true };
-  const writeText = async (text) => {
+  const refuse = () => {
     if (window.__clipboard.api === 'reject') throw new DOMException('Write permission denied.', 'NotAllowedError');
+  };
+  const writeText = async (text) => {
+    refuse();
     window.__copied.push(String(text));
   };
+  // clipboard.write: records each type of each item, with the text of text
+  // types and the size and first bytes of the others (PNG signature).
+  const write = async (items) => {
+    refuse();
+    const recorded = [];
+    for (const item of items) {
+      const entry = {};
+      for (const type of item.types) {
+        const blob = await item.getType(type);
+        if (type.startsWith('text/')) entry[type] = await blob.text();
+        else entry[type] = { type: blob.type, size: blob.size, head: [...new Uint8Array(await blob.slice(0, 4).arrayBuffer())] };
+      }
+      recorded.push(entry);
+    }
+    window.__items.push(...recorded);
+  };
+  // ClipboardItem only exists in secure contexts, and the test origin is plain HTTP.
+  if (typeof window.ClipboardItem !== 'function') {
+    window.ClipboardItem = class ClipboardItem {
+      #data;
+      constructor(data) { this.#data = data; }
+      get types() { return Object.keys(this.#data); }
+      async getType(type) {
+        const value = await this.#data[type];
+        return value instanceof Blob ? value : new Blob([value], { type });
+      }
+      static supports(type) { return ['text/plain', 'text/html', 'image/png'].includes(type); }
+    };
+  }
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
-    get: () => (window.__clipboard.api === 'missing' ? undefined : { writeText }),
+    get: () => (window.__clipboard.api === 'missing' ? undefined : { writeText, write }),
   });
   document.execCommand = (command) => {
-    // The fallback copies the selection of a textarea focused in the shadow root.
+    // The fallback copies the selection of a textarea focused in the shadow root,
+    // and adds an HTML version in its copy event (format html).
     const active = document.activeElement?.shadowRoot?.activeElement;
     const text = active instanceof HTMLTextAreaElement
       ? active.value.slice(active.selectionStart, active.selectionEnd) : null;
-    window.__exec.push({ command, text });
+    const call = { command, text };
+    if (active) {
+      const data = new DataTransfer();
+      active.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true, composed: true }));
+      const html = data.getData('text/html');
+      if (html) Object.assign(call, { html, plain: data.getData('text/plain') });
+    }
+    window.__exec.push(call);
     return window.__clipboard.exec;
   };
 }
@@ -47,6 +88,8 @@ export function clipboard(page, options) {
 
 /** Texts written with navigator.clipboard.writeText. */
 export const copied = (page) => page.evaluate(() => window.__copied);
+/** Items written with navigator.clipboard.write. */
+export const items = (page) => page.evaluate(() => window.__items);
 /** Calls of document.execCommand, with the text selected at that moment. */
 export const execCalls = (page) => page.evaluate(() => window.__exec);
 

@@ -52,6 +52,13 @@
     .code pre { padding-inline-end: 3rem; }
     .code gc-copy-button { position: absolute; top: .5rem; inset-inline-end: .5rem; font-size: 1.1rem; }
 
+    /* Formats */
+    .card { display: inline-block; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--bg); line-height: 1.6; }
+    .images { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1.5rem; margin-top: .75rem; }
+    #chart { border: 1px solid var(--border); border-radius: .5rem; background: var(--bg); }
+    .logo { --copy-underline: none; --copy-underline-hover: none; }
+    .logo svg { vertical-align: middle; }
+
     /* CSS-driven variants */
     .chip {
       display: inline-block;
@@ -139,6 +146,24 @@
   </section>
 
   <section>
+    <h2 data-i18n="fmtTitle">Formats and masking</h2>
+    <p><span data-i18n="masked">Secret, masked (<code>masked</code>):</span> <gc-copy-button class="mono" masked>sk_live_51HxQ2eLkd93ZpQ</gc-copy-button></p>
+    <div class="card" id="card">
+      <strong>Ada Lovelace</strong><br>
+      <em data-i18n="role">Analyst &amp; programmer</em><br>
+      <a href="https://example.com/ada">example.com/ada</a>
+    </div>
+    <p><gc-copy-button format="html" for="card" icon="start" data-i18n="copyCard">Copy the card with its formatting</gc-copy-button>
+      <span class="note" data-i18n="htmlNote">(<code>format="html"</code>: paste it into a mail or a document)</span></p>
+    <div class="images">
+      <canvas id="chart" width="240" height="120" role="img" aria-label="Bar chart"></canvas>
+      <gc-copy-button format="image" for="chart" data-i18n-label="copyChart" aria-label="Copy the chart"></gc-copy-button>
+      <gc-copy-button format="image" class="logo"><svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Logo"><rect x="4" y="4" width="40" height="40" rx="10" fill="#0b57d0"/><path d="M15 25l6 6 12-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></gc-copy-button>
+    </div>
+    <p class="note" data-i18n="imgNote"><code>format="image"</code>: a canvas (<code>for</code>) or the logo inside the button, copied as PNG. Ctrl+C / ⌘C also copies when a button has the focus.</p>
+  </section>
+
+  <section>
     <h2 data-i18n="cTitle">Styles</h2>
     <p><span data-i18n="chip">Code chip, no underline:</span> <gc-copy-button class="chip">git switch -c feature</gc-copy-button></p>
     <p><span data-i18n="pill">Pill:</span> <gc-copy-button class="pill" value="DEMO-50" data-i18n="coupon">Coupon DEMO-50</gc-copy-button></p>
@@ -174,6 +199,9 @@
       apiKey: 'API key', copyKey: 'Copy the API key', apiNote: '(<code>for</code> an input: its current value; edit it, then copy)',
       copyCmd: 'Copy the command',
       sNote: 'Without text, only the icon is shown, with a 24 × 24 px target. Give it an <code>aria-label</code>.',
+      fmtTitle: 'Formats and masking', masked: 'Secret, masked (<code>masked</code>):', role: 'Analyst &amp; programmer',
+      copyCard: 'Copy the card with its formatting', htmlNote: '(<code>format="html"</code>: paste it into a mail or a document)',
+      copyChart: 'Copy the chart', imgNote: '<code>format="image"</code>: a canvas (<code>for</code>) or the logo inside the button, copied as PNG. Ctrl+C / ⌘C also copies when a button has the focus.',
       cTitle: 'Styles', chip: 'Code chip, no underline:', pill: 'Pill:', coupon: 'Coupon DEMO-50',
       brand: 'Brand colour (CSS properties):', start: 'Icon before:', noIcon: 'no icon:', disabled: 'Disabled:',
       logTitle: 'Event log', logNote: 'Paste here to check the clipboard:', pasteLabel: 'Paste area',
@@ -189,6 +217,9 @@
       apiKey: 'Clé d’API', copyKey: 'Copier la clé d’API', apiNote: '(<code>for</code> vers un champ : sa valeur actuelle ; modifiez-la, puis copiez)',
       copyCmd: 'Copier la commande',
       sNote: 'Sans texte, seule l’icône s’affiche, avec une cible de 24 × 24 px. Donnez-lui un <code>aria-label</code>.',
+      fmtTitle: 'Formats et masquage', masked: 'Secret, masqué (<code>masked</code>) :', role: 'Analyste &amp; programmeuse',
+      copyCard: 'Copier la carte avec sa mise en forme', htmlNote: '(<code>format="html"</code> : collez-la dans un mail ou un document)',
+      copyChart: 'Copier le graphique', imgNote: '<code>format="image"</code> : un canvas (<code>for</code>) ou le logo dans le bouton, copiés en PNG. Ctrl+C / ⌘C copie aussi quand un bouton a le focus.',
       cTitle: 'Styles', chip: 'Pastille de code, sans soulignement :', pill: 'Pilule :', coupon: 'Code promo DEMO-50',
       brand: 'Couleur de marque (propriétés CSS) :', start: 'Icône avant :', noIcon: 'sans icône :', disabled: 'Désactivé :',
       logTitle: 'Journal des événements', logNote: 'Collez ici pour vérifier le presse-papiers :', pasteLabel: 'Zone de collage',
@@ -226,10 +257,18 @@
     else delete document.documentElement.dataset.theme;
   });
 
+  // ---- Chart (format="image") -----------------------------------------------
+  {
+    const ctx = document.getElementById('chart').getContext('2d');
+    const values = [42, 75, 58, 90, 66];
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 240, 120);
+    values.forEach((v, i) => { ctx.fillStyle = ['#0b57d0', '#1a7f37', '#8250df', '#c62828', '#bf8700'][i]; ctx.fillRect(16 + i * 44, 110 - v, 32, v); });
+  }
+
   // ---- Event log -----------------------------------------------------------
   const log = document.getElementById('log');
   const line = (s) => { log.textContent = `${s}\n${log.textContent}`; };
-  document.addEventListener('copy-success', (e) => line(`copy-success  ${JSON.stringify(e.detail.text)}`));
+  document.addEventListener('copy-success', (e) => line(`copy-success  ${e.detail.format}  ${e.detail.blob ? `PNG ${e.detail.blob.size} B` : JSON.stringify(e.detail.html ?? e.detail.text)}`));
   document.addEventListener('copy-error', (e) => line(`copy-error    ${e.detail.error?.name ?? e.detail.error}`));
 </script>
 </body>

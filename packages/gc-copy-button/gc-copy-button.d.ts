@@ -5,6 +5,7 @@
  */
 
 export type CopyButtonIcon = 'end' | 'start' | 'none';
+export type CopyButtonFormat = 'text' | 'html' | 'image';
 
 export interface CopyButtonMessages {
   /** Tooltip at rest, and first word of the accessible name. English: "Copy". */
@@ -13,16 +14,27 @@ export interface CopyButtonMessages {
   copied?: string;
   /** Tooltip and announcement when the copy fails. English: "Copy failed". */
   failed?: string;
+  /** Accessible name of a masked button, after `copy`. English: "hidden value". */
+  masked?: string;
+  /** Accessible name of an image button without alt text, after `copy`. English: "image". */
+  image?: string;
 }
 
 export interface CopySuccessDetail {
-  /** The text put on the clipboard. */
+  format: CopyButtonFormat;
+  /** The plain text put on the clipboard ("" for an image, or its URL when it came from `value`). */
   text: string;
+  /** With format html: the HTML put on the clipboard. */
+  html?: string;
+  /** With format image: the PNG put on the clipboard. */
+  blob?: Blob;
 }
 
 export interface CopyErrorDetail {
-  /** The text that could not be copied. */
+  format: CopyButtonFormat;
+  /** The plain text that could not be copied. */
   text: string;
+  html?: string;
   /** Why: usually a DOMException "NotAllowedError". */
   error: unknown;
 }
@@ -33,13 +45,21 @@ export declare class CopyButton extends HTMLElement {
   /** Adds or overrides the built-in texts for a language (closest `lang` attribute, else the browser). */
   static registerMessages(lang: string, entries: CopyButtonMessages): void;
 
-  /** Text to copy instead of the element's own text; null when the attribute is absent. */
+  /** What to copy instead of the element's own content (text, HTML string or image URL); null when absent. */
   get value(): string | null;
   set value(value: string | null);
 
   /** Reflects the `for` attribute: id of the element to copy from. */
   get htmlFor(): string;
   set htmlFor(value: string | null);
+
+  /** What goes on the clipboard (reflects `format`). Unknown values read as "text". */
+  get format(): CopyButtonFormat;
+  set format(value: CopyButtonFormat);
+
+  /** Reflects the `masked` attribute: shows the first characters and bullets, copies the whole text. */
+  get masked(): boolean;
+  set masked(value: boolean);
 
   /** Reflects the `disabled` attribute. */
   get disabled(): boolean;
@@ -56,11 +76,14 @@ export declare class CopyButton extends HTMLElement {
   /** The element named by `for`, if it exists. */
   readonly target: HTMLElement | null;
 
-  /** The text that a copy would put on the clipboard right now. */
+  /** The plain text that a copy would put on the clipboard right now ("" with format image). */
   readonly textToCopy: string;
 
+  /** The HTML that a copy with format html would put on the clipboard right now. */
+  readonly htmlToCopy: string;
+
   /**
-   * Copies `textToCopy`, shows the feedback and fires `copy-success` or `copy-error`.
+   * Copies (as set by `format`), shows the feedback and fires `copy-success` or `copy-error`.
    * Call it during a user action (click, key press). Resolves to whether the text was copied.
    */
   copy(): Promise<boolean>;

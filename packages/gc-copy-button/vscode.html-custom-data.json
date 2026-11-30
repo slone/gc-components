@@ -3,15 +3,15 @@
   "tags": [
     {
       "name": "gc-copy-button",
-      "description": "A button that copies a text to the clipboard: its own text by default, the\n`value` attribute, or the content of the element named by `for`.",
+      "description": "A button that copies to the clipboard: its own text by default, the `value`\nattribute, or the content of the element named by `for`; as plain text,\nformatted HTML or a PNG image.",
       "attributes": [
         {
           "name": "value",
-          "description": "Text to copy, instead of the element's own text."
+          "description": "What to copy, instead of the element's own content: a text, an HTML string (format html) or an image URL (format image)."
         },
         {
           "name": "for",
-          "description": "Id of an element whose value (form fields) or text content is copied."
+          "description": "Id of the element to copy from: the value of a form field, else its text, HTML or image."
         },
         {
           "name": "disabled",
@@ -32,6 +32,26 @@
               "name": "none"
             }
           ]
+        },
+        {
+          "name": "format",
+          "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, or a PNG image.",
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "html"
+            },
+            {
+              "name": "image"
+            }
+          ]
+        },
+        {
+          "name": "masked",
+          "description": "Shows the first characters followed by bullets instead of the text (format text). The full text is still copied.",
+          "valueSet": "v"
         },
         {
           "name": "feedback-duration",
