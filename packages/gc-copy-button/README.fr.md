@@ -67,7 +67,7 @@ Ce qui est copié, dans cet ordre :
 
 Sans texte, l’élément n’affiche que l’icône, avec une cible de 24 × 24 px : donnez-lui un `aria-label`.
 
-### Formats : texte, HTML, image
+### Formats : texte, HTML, image, SVG
 
 `format` détermine ce qui va dans le presse-papiers :
 
@@ -76,6 +76,7 @@ Sans texte, l’élément n’affiche que l’icône, avec une cible de 24 × 24
 | `text` (par défaut) | texte brut | comme ci-dessus |
 | `html` | HTML **et** une version texte brut : collé dans un mail ou un traitement de texte, le contenu garde gras, liens et tableaux ; collé dans un champ simple, il donne un texte propre | le contenu de l’élément, celui de l’élément désigné par `for` (ou d’un `<template>`), ou une chaîne HTML dans `value` |
 | `image` | une image PNG | une `<img>`, un `<canvas>` ou un `<svg>` dans l’élément ou désigné par `for` (ou son premier descendant de ces types), ou l’URL d’une image dans `value` |
+| `svg` | le **code source** d’un SVG, en texte (et en `image/svg+xml` là où le navigateur l’accepte : les outils de design le collent alors comme une image) | un `<svg>` dans l’élément ou désigné par `for` (ou contenu dedans), ou du code SVG dans `value` ; l’espace de noms `xmlns` est ajouté pour que le code fonctionne comme fichier `.svg` autonome |
 
 ```html
 <div id="card"><strong>Ada Lovelace</strong><br><a href="https://example.com/ada">example.com/ada</a></div>
@@ -85,6 +86,8 @@ Sans texte, l’élément n’affiche que l’icône, avec une cible de 24 × 24
 <gc-copy-button format="image" for="chart" aria-label="Copier le graphique"></gc-copy-button>
 
 <gc-copy-button format="image"><img src="logo.png" alt="Notre logo"></gc-copy-button>
+
+<gc-copy-button format="svg" for="logo">Copier le code SVG</gc-copy-button>
 ```
 
 Les images sont toujours copiées en PNG, le seul type d’image que tous les navigateurs acceptent dans le presse-papiers (Chrome, Edge, Safari et Firefox actuels) : JPEG, WebP, SVG et canvas sont redessinés. Un `<svg>` est dessiné à deux fois sa taille affichée, avec son `currentColor` ; les styles venant des feuilles de style de la page ne suivent pas, stylez-le donc par attributs. Une image d’une autre origine doit être servie avec CORS (attribut `crossorigin` sur l’`<img>`), sinon le navigateur interdit de la lire. Il n’y a pas de solution de repli pour les images : sans `ClipboardItem` (anciens navigateurs, pages en HTTP simple), le bouton affiche l’état d’erreur. Le HTML, lui, en a une.
@@ -101,9 +104,9 @@ Les images sont toujours copiées en PNG, le seul type d’image que tous les na
 
 | Attribut | Type | Défaut | Description |
 |---|---|---|---|
-| `value` | texte | — | Ce qu’il faut copier à la place du contenu de l’élément : un texte, une chaîne HTML (`format="html"`) ou l’URL d’une image (`format="image"`). |
+| `value` | texte | — | Ce qu’il faut copier à la place du contenu de l’élément : un texte, une chaîne HTML (`format="html"`), l’URL d’une image (`format="image"`) ou du code SVG (`format="svg"`). |
 | `for` | id | — | Copie depuis cet élément : la valeur d’un champ, sinon son texte, son HTML ou son image. |
-| `format` | `text` \| `html` \| `image` | `text` | Ce qui va dans le presse-papiers (voir [Formats](#formats--texte-html-image)). |
+| `format` | `text` \| `html` \| `image` \| `svg` | `text` | Ce qui va dans le presse-papiers (voir [Formats](#formats--texte-html-image-svg)). |
 | `masked` | booléen (ou un nombre) | `false` | Affiche les 4 premiers caractères (ou ce nombre) et des puces au lieu du texte. |
 | `disabled` | booléen | `false` | Inutilisable ; ne reçoit pas le focus. |
 | `icon` | `end` \| `start` \| `none` | `end` | Position de l’icône, ou pas d’icône. |
@@ -121,8 +124,8 @@ Les images sont toujours copiées en PNG, le seul type d’image que tous les na
 | `format`, `masked` | Reflètent les attributs. |
 | `textToCopy` (lecture seule) | Le texte brut qu’une copie mettrait maintenant dans le presse-papiers (la version texte avec `html`, `""` avec `image`). |
 | `htmlToCopy` (lecture seule) | Le HTML qu’une copie avec `format="html"` mettrait maintenant dans le presse-papiers. |
-| `copy()` | Copie, affiche le retour, déclenche les événements. Renvoie une `Promise<boolean>`. Les navigateurs ne l’autorisent que pendant une action de l’utilisateur (dans un gestionnaire `click` ou `keydown`). |
-| `CopyButton.registerMessages(lang, { copy, copied, failed, masked, image })` | Ajoute ou remplace les textes d’une langue. |
+| `copy()` | Déclenche `copy-request`, copie, affiche le retour, déclenche `copy-success` ou `copy-error`. Renvoie une `Promise<boolean>` (`false` si désactivé ou annulé). Les navigateurs ne l’autorisent que pendant une action de l’utilisateur (dans un gestionnaire `click` ou `keydown`). |
+| `CopyButton.registerMessages(lang, { copy, copied, failed, masked, image, svg })` | Ajoute ou remplace les textes d’une langue. |
 
 ```js
 // Textes allemands, pour tous les boutons de la page en lang="de"
@@ -133,16 +136,25 @@ customElements.get('gc-copy-button').registerMessages('de', {
 
 ## Événements
 
-Les deux remontent (bubbles) et traversent les shadow roots (composed).
+Tous remontent (bubbles) et traversent les shadow roots (composed).
 
 | Événement | `detail` | Quand |
 |---|---|---|
+| `copy-request` | `{ format, text, html?, source? }` | Juste avant la copie. **Annulable** : `preventDefault()` l’annule (pas de copie, pas de retour, pas d’autre événement). Les écouteurs peuvent modifier `detail.text`, `detail.html` (format html) ou `detail.source` (format image : un élément ou une URL). |
 | `copy-success` | `{ format, text, html?, blob? }` | Le contenu est dans le presse-papiers. `html` avec `format="html"`, `blob` (le PNG) avec `format="image"`. |
 | `copy-error` | `{ format, text, error }` | Le navigateur a refusé (pas de permission, pas d’action de l’utilisateur, pas de presse-papiers, image non chargée ou d’une autre origine sans CORS). |
 
 ```js
 document.addEventListener('copy-success', (e) => analytics.track('copy', { text: e.detail.text }));
+
+// Ajouter un paramètre de suivi aux liens copiés, ou refuser la copie
+share.addEventListener('copy-request', (e) => {
+  if (!user.signedIn) return e.preventDefault();
+  e.detail.text += '?ref=partage';
+});
 ```
+
+`copy-request` est envoyé de façon synchrone : modifiez le détail dans l’écouteur lui-même, pas après un `await` (le navigateur n’autorise la copie que pendant l’action de l’utilisateur).
 
 ## Apparence et personnalisation
 

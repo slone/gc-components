@@ -121,7 +121,7 @@
                 {
                   "name": "entries",
                   "type": {
-                    "text": "{ copy?: string, copied?: string, failed?: string, masked?: string, image?: string }"
+                    "text": "{ copy?: string, copied?: string, failed?: string, masked?: string, image?: string, svg?: string }"
                   }
                 }
               ],
@@ -147,9 +147,9 @@
             {
               "kind": "field",
               "name": "format",
-              "description": "What goes on the clipboard: `text` (default), `html` or `image` (PNG).",
+              "description": "What goes on the clipboard: `text` (default), `html`, `image` (PNG) or `svg` (SVG source code).",
               "type": {
-                "text": "'text' | 'html' | 'image'"
+                "text": "'text' | 'html' | 'image' | 'svg'"
               },
               "attribute": "format"
             },
@@ -205,7 +205,7 @@
             {
               "kind": "field",
               "name": "textToCopy",
-              "description": "The plain text that a copy would put on the clipboard right now (with\nformat html, the plain-text version; with format image, an empty string).",
+              "description": "The plain text that a copy would put on the clipboard right now (with\nformat html, the plain-text version; with format svg, the SVG code; with\nformat image, an empty string).",
               "type": {
                 "text": "string"
               },
@@ -223,7 +223,7 @@
             {
               "kind": "method",
               "name": "copy",
-              "description": "Copies to the clipboard (as set by `format`), shows the feedback and fires\n`copy-success` or `copy-error`. Browsers only allow it during a user\naction (a click, a key press): call it from such an event handler.\nDoes nothing and resolves to `false` when the button is disabled.",
+              "description": "Fires `copy-request` (cancelable), copies to the clipboard (as set by\n`format`), shows the feedback and fires `copy-success` or `copy-error`. Browsers only allow it during a user\naction (a click, a key press): call it from such an event handler.\nDoes nothing and resolves to `false` when the button is disabled or the copy-request event is canceled.",
               "return": {
                 "type": {
                   "text": "Promise<boolean>"
@@ -237,6 +237,13 @@
             }
           ],
           "events": [
+            {
+              "name": "copy-request",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Before copying. Cancelable: preventDefault() cancels the copy. `detail`: `{ format, text, html?, source? }`, whose `text`, `html` and `source` (format image: element or URL) may be changed. Bubbles and is composed."
+            },
             {
               "name": "copy-success",
               "type": {
@@ -258,7 +265,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "What to copy, instead of the element's own content: a text, an HTML string (format html) or an image URL (format image).",
+              "description": "What to copy, instead of the element's own content: a text, an HTML string (format html), an image URL (format image) or SVG code (format svg).",
               "fieldName": "value"
             },
             {
@@ -288,9 +295,9 @@
             {
               "name": "format",
               "type": {
-                "text": "'text' | 'html' | 'image'"
+                "text": "'text' | 'html' | 'image' | 'svg'"
               },
-              "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, or a PNG image.",
+              "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, a PNG image, or the source code of an SVG.",
               "fieldName": "format"
             },
             {
@@ -337,6 +344,10 @@
         {
           "kind": "variable",
           "name": "format"
+        },
+        {
+          "kind": "variable",
+          "name": "text"
         }
       ],
       "exports": [

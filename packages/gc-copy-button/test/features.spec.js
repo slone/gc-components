@@ -210,3 +210,98 @@ test.describe('details', () => {
     expect(await el.evaluate((e) => e.getAnimations().length)).toBe(0);
   });
 });
+
+test.describe('format="svg"', () => {
+  const ICON = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 12h16"/></svg>';
+
+  test('the source code of its own <svg>, with the namespace', async ({ page, mount }) => {
+    await mount(`<gc-copy-button format="svg">${ICON}</gc-copy-button>`);
+    const el = page.locator('gc-copy-button');
+    expect((await a11y(el)).ariaLabel).toBe('Copy SVG code');
+    await el.click();
+    await expect.poll(() => copied(page)).toHaveLength(1);
+    const [code] = await copied(page);
+    // Attribute order differs between browsers.
+    expect(code).toMatch(/^<svg [^>]*><path d="M4 12h16"\/><\/svg>$/);
+    expect(code).toContain(' xmlns="http://www.w3.org/2000/svg"');
+    expect(code).toContain(' viewBox="0 0 24 24"');
+  });
+
+  test('for: an <svg> or the <svg> inside an element; value: SVG code', async ({ page, mount }) => {
+    await mount(`
+      <figure id="fig">${ICON}</figure>
+      <gc-copy-button id="a" format="svg" for="fig">Copy the icon</gc-copy-button>
+      <gc-copy-button id="b" format="svg" value="&lt;svg/&gt;">Copy</gc-copy-button>`);
+    await page.click('#a');
+    await page.click('#b');
+    await expect.poll(() => copied(page)).toHaveLength(2);
+    const [a, b] = await copied(page);
+    expect(a).toMatch(/^<svg [^>]*><path d="M4 12h16"\/><\/svg>$/);
+    expect(a).toContain(' xmlns="http://www.w3.org/2000/svg"');
+    expect(b).toBe('<svg/>');
+    expect((await a11y(page.locator('#a'))).ariaLabel).toBe('Copy the icon');
+  });
+
+  test('also as image/svg+xml where the browser accepts it', async ({ page, mount }) => {
+    await mount(`<gc-copy-button format="svg">${ICON}</gc-copy-button>`);
+    await clipboard(page, { svg: true });
+    await page.locator('gc-copy-button').click();
+    await expect.poll(() => items(page)).toHaveLength(1);
+    const [item] = await items(page);
+    expect(Object.keys(item).sort()).toEqual(['image/svg+xml', 'text/plain']);
+    expect(item['image/svg+xml']).toBe(item['text/plain']);
+    expect(item['text/plain']).toContain('xmlns="http://www.w3.org/2000/svg"');
+  });
+
+  test('French name', async ({ page, mount }) => {
+    await mount(`<gc-copy-button format="svg">${ICON}</gc-copy-button>`, { lang: 'fr' });
+    expect((await a11y(page.locator('gc-copy-button'))).ariaLabel).toBe('Copier le code SVG');
+  });
+});
+
+test.describe('copy-request event', () => {
+  test('fired before the copy with what will be copied; listeners may change it', async ({ page, mount }) => {
+    await mount('<gc-copy-button value="https://example.com/a">Copy the link</gc-copy-button>');
+    await page.evaluate(() => document.addEventListener('copy-request', (e) => {
+      window.__request = { ...e.detail, cancelable: e.cancelable, bubbles: e.bubbles, composed: e.composed };
+      e.detail.text += '?ref=share';
+    }));
+    await recordEvents(page);
+    await page.locator('gc-copy-button').click();
+    await expect.poll(() => copied(page)).toEqual(['https://example.com/a?ref=share']);
+    expect(await page.evaluate(() => window.__request)).toEqual({
+      format: 'text', text: 'https://example.com/a', cancelable: true, bubbles: true, composed: true,
+    });
+    expect((await recorded(page))[0]).toMatchObject({ type: 'copy-success', text: 'https://example.com/a?ref=share' });
+  });
+
+  test('preventDefault() cancels: nothing copied, no feedback, no event, copy() resolves to false', async ({ page, mount }) => {
+    await mount('<gc-copy-button>K</gc-copy-button>');
+    await page.evaluate(() => document.addEventListener('copy-request', (e) => e.preventDefault()));
+    await recordEvents(page);
+    const el = page.locator('gc-copy-button');
+    expect(await el.evaluate((e) => e.copy())).toBe(false);
+    await el.click();
+    await page.waitForTimeout(100);
+    expect(await copied(page)).toEqual([]);
+    expect(await recorded(page)).toEqual([]);
+    expect((await a11y(el)).states).toEqual([]);
+  });
+
+  test('html and image: the HTML and the image source can be replaced', async ({ page, mount }) => {
+    await mount(`
+      <gc-copy-button id="h" format="html"><b>old</b></gc-copy-button>
+      <canvas id="c" width="4" height="4"></canvas>
+      <gc-copy-button id="i" format="image" for="nothing">Copy</gc-copy-button>`);
+    await page.evaluate(() => document.addEventListener('copy-request', (e) => {
+      if (e.detail.format === 'html') Object.assign(e.detail, { html: '<i>new</i>', text: 'new' });
+      if (e.detail.format === 'image') e.detail.source = document.getElementById('c');
+    }));
+    await page.click('#h');
+    await page.click('#i');
+    await expect.poll(() => items(page)).toHaveLength(2);
+    const [html, image] = await items(page);
+    expect(html).toEqual({ 'text/html': '<i>new</i>', 'text/plain': 'new' });
+    expect(image['image/png'].head).toEqual(PNG);
+  });
+});

@@ -275,8 +275,8 @@ function getSheet() {
 }
 
 const messages = createMessages({
-  en: { copy: 'Copy', copied: 'Copied!', failed: 'Copy failed', masked: 'hidden value', image: 'image' },
-  fr: { copy: 'Copier', copied: 'Copié !', failed: 'Échec de la copie', masked: 'la valeur masquée', image: 'l’image' },
+  en: { copy: 'Copy', copied: 'Copied!', failed: 'Copy failed', masked: 'hidden value', image: 'image', svg: 'SVG code' },
+  fr: { copy: 'Copier', copied: 'Copié !', failed: 'Échec de la copie', masked: 'la valeur masquée', image: 'l’image', svg: 'le code SVG' },
 });
 
 const DEFAULT_FEEDBACK_DURATION = 2000;
@@ -432,14 +432,15 @@ function legacyCopy(text, html, root, host) {
  * @tag gc-copy-button
  * @summary Click or press Enter / Space to copy a text, HTML or an image to the clipboard.
  *
- * @attr {string} value - What to copy, instead of the element's own content: a text, an HTML string (format html) or an image URL (format image).
+ * @attr {string} value - What to copy, instead of the element's own content: a text, an HTML string (format html), an image URL (format image) or SVG code (format svg).
  * @attr {string} for - Id of the element to copy from: the value of a form field, else its text, HTML or image.
- * @attr {'text' | 'html' | 'image'} format - What goes on the clipboard: plain text (default), HTML with a plain-text version, or a PNG image.
+ * @attr {'text' | 'html' | 'image' | 'svg'} format - What goes on the clipboard: plain text (default), HTML with a plain-text version, a PNG image, or the source code of an SVG.
  * @attr {boolean} masked - Shows the first characters followed by bullets instead of the text (format text). The full text is still copied.
  * @attr {boolean} disabled - The button cannot be used and is not focusable.
  * @attr {'end' | 'start' | 'none'} icon - Position of the icon, or none. Defaults to end.
  * @attr {number} feedback-duration - How long, in ms, the "Copied!" feedback stays. Defaults to 2000.
  *
+ * @fires copy-request - Before copying. Cancelable: preventDefault() cancels the copy. `detail`: `{ format, text, html?, source? }`, whose `text`, `html` and `source` (format image: element or URL) may be changed. Bubbles and is composed.
  * @fires copy-success - The content was copied. `detail`: `{ format, text, html?, blob? }`. Bubbles and is composed.
  * @fires copy-error - The content could not be copied. `detail`: `{ format, text, error }`. Bubbles and is composed.
  *
@@ -479,7 +480,7 @@ export class CopyButton extends HTMLElement {
    * `CopyButton.registerMessages('de', { copy: 'Kopieren', copied: 'Kopiert!', failed: 'Kopieren fehlgeschlagen' })`.
    * The language comes from the closest `lang` attribute, else the browser.
    * @param {string} lang
-   * @param {{ copy?: string, copied?: string, failed?: string, masked?: string, image?: string }} entries
+   * @param {{ copy?: string, copied?: string, failed?: string, masked?: string, image?: string, svg?: string }} entries
    */
   static registerMessages(lang, entries) {
     messages.register(lang, entries);
@@ -583,12 +584,12 @@ export class CopyButton extends HTMLElement {
   }
 
   /**
-   * What goes on the clipboard: `text` (default), `html` or `image` (PNG).
-   * @type {'text' | 'html' | 'image'}
+   * What goes on the clipboard: `text` (default), `html`, `image` (PNG) or `svg` (SVG source code).
+   * @type {'text' | 'html' | 'image' | 'svg'}
    */
   get format() {
     const v = (this.getAttribute('format') ?? '').toLowerCase();
-    return v === 'html' || v === 'image' ? v : 'text';
+    return v === 'html' || v === 'image' || v === 'svg' ? v : 'text';
   }
   set format(v) { this.setAttribute('format', v); }
 
@@ -643,13 +644,15 @@ export class CopyButton extends HTMLElement {
 
   /**
    * The plain text that a copy would put on the clipboard right now (with
-   * format html, the plain-text version; with format image, an empty string).
+   * format html, the plain-text version; with format svg, the SVG code; with
+   * format image, an empty string).
    * @type {string}
    */
   get textToCopy() {
     const format = this.format;
     if (format === 'image') return '';
     if (format === 'html') return this.#htmlPayload().text;
+    if (format === 'svg') return this.#svgMarkup();
     const value = this.getAttribute('value');
     if (value != null) return value;
     if (this.hasAttribute('for')) {
@@ -714,13 +717,38 @@ export class CopyButton extends HTMLElement {
     return null;
   }
 
+  /** The SVG code of format svg: the `value` attribute, else the outer markup
+   *  of the <svg> named by `for` (or inside it), else of the element's own <svg>. */
+  #svgMarkup() {
+    const value = this.getAttribute('value');
+    if (value != null) return value;
+    let svg = null;
+    if (this.hasAttribute('for')) {
+      const target = this.target;
+      svg = target instanceof SVGSVGElement ? target : target?.querySelector('svg') ?? null;
+    } else {
+      for (const n of this.#ownNodes()) {
+        if (n instanceof SVGSVGElement) { svg = n; break; }
+        if (n instanceof Element) { svg = n.querySelector('svg'); if (svg) break; }
+      }
+    }
+    if (!svg) return '';
+    const clone = /** @type {SVGSVGElement} */ (svg.cloneNode(true));
+    // A standalone file needs the namespace (inline SVG in HTML does not).
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    if (clone.querySelector('[href^="#"], use') && !clone.hasAttribute('xmlns:xlink')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    }
+    return new XMLSerializer().serializeToString(clone);
+  }
+
   // ---- Copy -------------------------------------------------------------------
 
   /**
-   * Copies to the clipboard (as set by `format`), shows the feedback and fires
-   * `copy-success` or `copy-error`. Browsers only allow it during a user
+   * Fires `copy-request` (cancelable), copies to the clipboard (as set by
+   * `format`), shows the feedback and fires `copy-success` or `copy-error`. Browsers only allow it during a user
    * action (a click, a key press): call it from such an event handler.
-   * Does nothing and resolves to `false` when the button is disabled.
+   * Does nothing and resolves to `false` when the button is disabled or the copy-request event is canceled.
    * @returns {Promise<boolean>} Whether the content was copied.
    */
   async copy() {
@@ -729,15 +757,31 @@ export class CopyButton extends HTMLElement {
     const root = /** @type {ShadowRoot} */ (this.shadowRoot);
     const clipboard = navigator.clipboard;
     const canWriteItems = typeof ClipboardItem === 'function' && typeof clipboard?.write === 'function';
+    // What is about to be copied. Listeners of copy-request may change it, or
+    // cancel the copy with preventDefault().
+    /** @type {{ format: string, text: string, html?: string, source?: unknown }} */
+    const request = { format, text: '' };
+    if (format === 'html') Object.assign(request, this.#htmlPayload());
+    else if (format === 'image') {
+      request.source = this.#imageSource();
+      if (typeof request.source === 'string') request.text = request.source;
+    } else request.text = format === 'svg' ? this.#svgMarkup() : this.textToCopy;
+    const allowed = this.dispatchEvent(new CustomEvent('copy-request', {
+      bubbles: true, composed: true, cancelable: true, detail: request,
+    }));
+    if (!allowed) return false;
+    const text = String(request.text ?? '');
+    const html = request.html == null ? undefined : String(request.html);
+
     /** @type {{ format: string, text: string, html?: string, blob?: Blob }} */
-    const detail = { format, text: '' };
+    const detail = { format, text };
+    if (format === 'html') detail.html = html;
     let error = null;
     let ok = false;
 
     // Every clipboard call starts synchronously, while the user action counts.
     if (format === 'image') {
-      const source = this.#imageSource();
-      if (typeof source === 'string') detail.text = source;
+      const source = /** @type {any} */ (request.source);
       if (!canWriteItems || (typeof ClipboardItem.supports === 'function' && !ClipboardItem.supports('image/png'))) {
         error = new DOMException('This browser cannot copy images.', 'NotSupportedError');
       } else {
@@ -751,27 +795,28 @@ export class CopyButton extends HTMLElement {
           error = await png.then(() => e, (pngError) => pngError);
         }
       }
-    } else if (format === 'html') {
-      const { html, text } = this.#htmlPayload();
-      Object.assign(detail, { text, html });
+    } else if (format === 'html' || (format === 'svg' && canWriteItems
+        && typeof ClipboardItem.supports === 'function' && ClipboardItem.supports('image/svg+xml'))) {
+      // html: HTML and plain text. svg: the code as text, plus image/svg+xml
+      // where the browser accepts it (pasted as an image in design tools).
+      const data = format === 'html'
+        ? { 'text/html': new Blob([html ?? ''], { type: 'text/html' }) }
+        : { 'image/svg+xml': new Blob([text], { type: 'image/svg+xml' }) };
+      data['text/plain'] = new Blob([text], { type: 'text/plain' });
       if (canWriteItems) {
         try {
-          await clipboard.write([new ClipboardItem({
-            'text/html': new Blob([html], { type: 'text/html' }),
-            'text/plain': new Blob([text], { type: 'text/plain' }),
-          })]);
+          await clipboard.write([new ClipboardItem(data)]);
           ok = true;
         } catch (e) {
           error = e;
         }
       }
       if (!ok) {
-        ok = legacyCopy(text, html, root, this);
+        ok = legacyCopy(text, format === 'html' ? html ?? '' : null, root, this);
         if (ok) error = null;
       }
     } else {
-      const text = this.textToCopy;
-      detail.text = text;
+      // text, and svg as text.
       // The Clipboard API, when the page is allowed to use it…
       if (clipboard?.writeText) {
         try {
@@ -979,6 +1024,8 @@ export class CopyButton extends HTMLElement {
     let name;
     if (masked) {
       name = `${copyWord} ${messages.get(this, 'masked')}`;
+    } else if (format === 'svg' && !visibleText) {
+      name = `${copyWord} ${messages.get(this, 'svg')}`;
     } else if (format === 'image' && ownContent && !visibleText) {
       const source = this.#imageSource();
       const alt = source instanceof HTMLImageElement ? source.alt.trim() : '';

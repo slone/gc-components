@@ -158,9 +158,18 @@
     <div class="images">
       <canvas id="chart" width="240" height="120" role="img" aria-label="Bar chart"></canvas>
       <gc-copy-button format="image" for="chart" data-i18n-label="copyChart" aria-label="Copy the chart"></gc-copy-button>
-      <gc-copy-button format="image" class="logo"><svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Logo"><rect x="4" y="4" width="40" height="40" rx="10" fill="#0b57d0"/><path d="M15 25l6 6 12-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></gc-copy-button>
+      <gc-copy-button format="image" class="logo"><svg id="logo" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Logo"><rect x="4" y="4" width="40" height="40" rx="10" fill="#0b57d0"/><path d="M15 25l6 6 12-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></gc-copy-button>
+      <gc-copy-button format="svg" for="logo" icon="start" data-i18n="copySvg">Copy the SVG code of the logo</gc-copy-button>
     </div>
-    <p class="note" data-i18n="imgNote"><code>format="image"</code>: a canvas (<code>for</code>) or the logo inside the button, copied as PNG. Ctrl+C / ⌘C also copies when a button has the focus.</p>
+    <p class="note" data-i18n="imgNote"><code>format="image"</code>: a canvas (<code>for</code>) or the logo inside the button, copied as PNG. <code>format="svg"</code>: the logo's source code. Ctrl+C / ⌘C also copies when a button has the focus.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="evTitle">Before the copy: the copy-request event</h2>
+    <p><gc-copy-button id="share" value="https://example.com/article/42" data-i18n="share">Copy the article link</gc-copy-button></p>
+    <p><label><input type="checkbox" id="addRef" checked> <span data-i18n="addRef">Add <code>?ref=demo</code> to the link</span></label><br>
+      <label><input type="checkbox" id="block"> <span data-i18n="block">Block the copy (<code>preventDefault()</code>)</span></label></p>
+    <p class="note" data-i18n="evNote">The page listens to <code>copy-request</code>: it can change <code>detail.text</code> (or <code>html</code>, or the image <code>source</code>) just before the copy, or cancel it.</p>
   </section>
 
   <section>
@@ -201,7 +210,9 @@
       sNote: 'Without text, only the icon is shown, with a 24 × 24 px target. Give it an <code>aria-label</code>.',
       fmtTitle: 'Formats and masking', masked: 'Secret, masked (<code>masked</code>):', role: 'Analyst &amp; programmer',
       copyCard: 'Copy the card with its formatting', htmlNote: '(<code>format="html"</code>: paste it into a mail or a document)',
-      copyChart: 'Copy the chart', imgNote: '<code>format="image"</code>: a canvas (<code>for</code>) or the logo inside the button, copied as PNG. Ctrl+C / ⌘C also copies when a button has the focus.',
+      copyChart: 'Copy the chart', copySvg: 'Copy the SVG code of the logo', imgNote: '<code>format="image"</code>: a canvas (<code>for</code>) or the logo inside the button, copied as PNG. <code>format="svg"</code>: the logo\'s source code. Ctrl+C / ⌘C also copies when a button has the focus.',
+      evTitle: 'Before the copy: the copy-request event', share: 'Copy the article link', addRef: 'Add <code>?ref=demo</code> to the link',
+      block: 'Block the copy (<code>preventDefault()</code>)', evNote: 'The page listens to <code>copy-request</code>: it can change <code>detail.text</code> (or <code>html</code>, or the image <code>source</code>) just before the copy, or cancel it.', blocked: 'copy canceled by the page',
       cTitle: 'Styles', chip: 'Code chip, no underline:', pill: 'Pill:', coupon: 'Coupon DEMO-50',
       brand: 'Brand colour (CSS properties):', start: 'Icon before:', noIcon: 'no icon:', disabled: 'Disabled:',
       logTitle: 'Event log', logNote: 'Paste here to check the clipboard:', pasteLabel: 'Paste area',
@@ -219,7 +230,9 @@
       sNote: 'Sans texte, seule l’icône s’affiche, avec une cible de 24 × 24 px. Donnez-lui un <code>aria-label</code>.',
       fmtTitle: 'Formats et masquage', masked: 'Secret, masqué (<code>masked</code>) :', role: 'Analyste &amp; programmeuse',
       copyCard: 'Copier la carte avec sa mise en forme', htmlNote: '(<code>format="html"</code> : collez-la dans un mail ou un document)',
-      copyChart: 'Copier le graphique', imgNote: '<code>format="image"</code> : un canvas (<code>for</code>) ou le logo dans le bouton, copiés en PNG. Ctrl+C / ⌘C copie aussi quand un bouton a le focus.',
+      copyChart: 'Copier le graphique', copySvg: 'Copier le code SVG du logo', imgNote: '<code>format="image"</code> : un canvas (<code>for</code>) ou le logo dans le bouton, copiés en PNG. <code>format="svg"</code> : le code source du logo. Ctrl+C / ⌘C copie aussi quand un bouton a le focus.',
+      evTitle: 'Avant la copie : l’événement copy-request', share: 'Copier le lien de l’article', addRef: 'Ajouter <code>?ref=demo</code> au lien',
+      block: 'Bloquer la copie (<code>preventDefault()</code>)', evNote: 'La page écoute <code>copy-request</code> : elle peut modifier <code>detail.text</code> (ou <code>html</code>, ou la <code>source</code> de l’image) juste avant la copie, ou l’annuler.', blocked: 'copie annulée par la page',
       cTitle: 'Styles', chip: 'Pastille de code, sans soulignement :', pill: 'Pilule :', coupon: 'Code promo DEMO-50',
       brand: 'Couleur de marque (propriétés CSS) :', start: 'Icône avant :', noIcon: 'sans icône :', disabled: 'Désactivé :',
       logTitle: 'Journal des événements', logNote: 'Collez ici pour vérifier le presse-papiers :', pasteLabel: 'Zone de collage',
@@ -264,6 +277,16 @@
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 240, 120);
     values.forEach((v, i) => { ctx.fillStyle = ['#0b57d0', '#1a7f37', '#8250df', '#c62828', '#bf8700'][i]; ctx.fillRect(16 + i * 44, 110 - v, 32, v); });
   }
+
+  // ---- copy-request ----------------------------------------------------------
+  document.getElementById('share').addEventListener('copy-request', (e) => {
+    if (document.getElementById('block').checked) {
+      e.preventDefault();
+      line(`copy-request  ${t('blocked')}`);
+      return;
+    }
+    if (document.getElementById('addRef').checked) e.detail.text += '?ref=demo';
+  });
 
   // ---- Event log -----------------------------------------------------------
   const log = document.getElementById('log');

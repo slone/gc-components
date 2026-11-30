@@ -67,7 +67,7 @@ What is copied, in this order:
 
 Without text, the element shows only the icon, with a 24 × 24 px target: give it an `aria-label`.
 
-### Formats: text, HTML, image
+### Formats: text, HTML, image, SVG
 
 `format` sets what goes on the clipboard:
 
@@ -76,6 +76,7 @@ Without text, the element shows only the icon, with a 24 × 24 px target: give i
 | `text` (default) | plain text | as above |
 | `html` | HTML **and** a plain-text version: pasting into a mail or a word processor keeps bold, links and tables; pasting into a plain field gives clean text | the element's own content, the content of the element named by `for` (or of a `<template>`), or an HTML string in `value` |
 | `image` | a PNG image | an `<img>`, `<canvas>` or `<svg>` inside the element or named by `for` (or its first descendant of these types), or an image URL in `value` |
+| `svg` | the **source code** of an SVG, as text (and as `image/svg+xml` where the browser accepts it, so design tools paste it as an image) | an `<svg>` inside the element or named by `for` (or inside it), or SVG code in `value`; the `xmlns` namespace is added so the code works as a standalone `.svg` file |
 
 ```html
 <div id="card"><strong>Ada Lovelace</strong><br><a href="https://example.com/ada">example.com/ada</a></div>
@@ -85,6 +86,8 @@ Without text, the element shows only the icon, with a 24 × 24 px target: give i
 <gc-copy-button format="image" for="chart" aria-label="Copy the chart"></gc-copy-button>
 
 <gc-copy-button format="image"><img src="logo.png" alt="Our logo"></gc-copy-button>
+
+<gc-copy-button format="svg" for="logo">Copy the SVG code</gc-copy-button>
 ```
 
 Images are always copied as PNG, the only image type all browsers accept in the clipboard (current Chrome, Edge, Safari and Firefox): JPEG, WebP, SVG and canvases are redrawn. An `<svg>` is drawn at twice its displayed size, with its `currentColor`; styles from the page's stylesheets are not carried over, so style it with attributes. An image from another origin must be served with CORS (`crossorigin` attribute on the `<img>`), or the browser forbids reading it. There is no fallback for images: without `ClipboardItem` (old browsers, plain-HTTP pages), the button shows the error state. HTML does have a fallback.
@@ -101,9 +104,9 @@ Images are always copied as PNG, the only image type all browsers accept in the 
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string | — | What to copy instead of the element's own content: a text, an HTML string (`format="html"`) or an image URL (`format="image"`). |
+| `value` | string | — | What to copy instead of the element's own content: a text, an HTML string (`format="html"`), an image URL (`format="image"`) or SVG code (`format="svg"`). |
 | `for` | id | — | Copies from that element: a form field's value, else its text, HTML or image. |
-| `format` | `text` \| `html` \| `image` | `text` | What goes on the clipboard (see [Formats](#formats-text-html-image)). |
+| `format` | `text` \| `html` \| `image` \| `svg` | `text` | What goes on the clipboard (see [Formats](#formats-text-html-image-svg)). |
 | `masked` | boolean (or a number) | `false` | Shows the first 4 (or that number of) characters and bullets instead of the text. |
 | `disabled` | boolean | `false` | Cannot be used; not focusable. |
 | `icon` | `end` \| `start` \| `none` | `end` | Position of the icon, or no icon. |
@@ -121,8 +124,8 @@ Images are always copied as PNG, the only image type all browsers accept in the 
 | `format`, `masked` | Reflect the attributes. |
 | `textToCopy` (read-only) | The plain text a copy would put on the clipboard now (the plain-text version with `html`, `""` with `image`). |
 | `htmlToCopy` (read-only) | The HTML a copy with `format="html"` would put on the clipboard now. |
-| `copy()` | Copies, shows the feedback, fires the events. Returns a `Promise<boolean>`. Browsers only allow it during a user action (in a `click` or `keydown` handler). |
-| `CopyButton.registerMessages(lang, { copy, copied, failed, masked, image })` | Adds or overrides the texts for a language. |
+| `copy()` | Fires `copy-request`, copies, shows the feedback, fires `copy-success` or `copy-error`. Returns a `Promise<boolean>` (`false` when disabled or canceled). Browsers only allow it during a user action (in a `click` or `keydown` handler). |
+| `CopyButton.registerMessages(lang, { copy, copied, failed, masked, image, svg })` | Adds or overrides the texts for a language. |
 
 ```js
 // German texts, for every button of the page in lang="de"
@@ -133,16 +136,25 @@ customElements.get('gc-copy-button').registerMessages('de', {
 
 ## Events
 
-Both bubble and are composed (they cross shadow roots).
+All bubble and are composed (they cross shadow roots).
 
 | Event | `detail` | When |
 |---|---|---|
+| `copy-request` | `{ format, text, html?, source? }` | Just before the copy. **Cancelable**: `preventDefault()` cancels it (no copy, no feedback, no other event). Listeners may change `detail.text`, `detail.html` (format html) or `detail.source` (format image: an element or a URL). |
 | `copy-success` | `{ format, text, html?, blob? }` | The content is on the clipboard. `html` with `format="html"`, `blob` (the PNG) with `format="image"`. |
 | `copy-error` | `{ format, text, error }` | The browser refused (no permission, no user action, no clipboard, image not loaded or from another origin without CORS). |
 
 ```js
 document.addEventListener('copy-success', (e) => analytics.track('copy', { text: e.detail.text }));
+
+// Add a tracking parameter to copied links, or refuse the copy
+share.addEventListener('copy-request', (e) => {
+  if (!user.signedIn) return e.preventDefault();
+  e.detail.text += '?ref=share';
+});
 ```
+
+`copy-request` is dispatched synchronously: change the detail in the listener itself, not after an `await` (the browser only allows the copy during the user's action).
 
 ## Look and customisation
 

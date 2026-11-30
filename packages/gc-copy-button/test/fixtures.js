@@ -10,7 +10,7 @@ function fakeClipboard() {
   window.__copied = [];
   window.__items = [];
   window.__exec = [];
-  window.__clipboard = { api: 'ok', exec: true };
+  window.__clipboard = { api: 'ok', exec: true, svg: false };
   const refuse = () => {
     if (window.__clipboard.api === 'reject') throw new DOMException('Write permission denied.', 'NotAllowedError');
   };
@@ -27,7 +27,7 @@ function fakeClipboard() {
       const entry = {};
       for (const type of item.types) {
         const blob = await item.getType(type);
-        if (type.startsWith('text/')) entry[type] = await blob.text();
+        if (type.startsWith('text/') || type === 'image/svg+xml') entry[type] = await blob.text();
         else entry[type] = { type: blob.type, size: blob.size, head: [...new Uint8Array(await blob.slice(0, 4).arrayBuffer())] };
       }
       recorded.push(entry);
@@ -44,7 +44,7 @@ function fakeClipboard() {
         const value = await this.#data[type];
         return value instanceof Blob ? value : new Blob([value], { type });
       }
-      static supports(type) { return ['text/plain', 'text/html', 'image/png'].includes(type); }
+      static supports(type) { return ['text/plain', 'text/html', 'image/png'].includes(type) || (type === 'image/svg+xml' && window.__clipboard.svg); }
     };
   }
   Object.defineProperty(navigator, 'clipboard', {
@@ -84,7 +84,8 @@ export { expect, ORIGIN };
 
 /**
  * How the fake clipboard behaves from now on.
- * @param {{ api?: 'ok' | 'reject' | 'missing', exec?: boolean }} options
+ * @param {{ api?: 'ok' | 'reject' | 'missing', exec?: boolean, svg?: boolean }} options
+ *   svg: whether the fake ClipboardItem accepts image/svg+xml.
  */
 export function clipboard(page, options) {
   return page.evaluate((o) => Object.assign(window.__clipboard, o), options);

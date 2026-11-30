@@ -7,7 +7,7 @@
       "attributes": [
         {
           "name": "value",
-          "description": "What to copy, instead of the element's own content: a text, an HTML string (format html) or an image URL (format image)."
+          "description": "What to copy, instead of the element's own content: a text, an HTML string (format html), an image URL (format image) or SVG code (format svg)."
         },
         {
           "name": "for",
@@ -35,7 +35,7 @@
         },
         {
           "name": "format",
-          "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, or a PNG image.",
+          "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, a PNG image, or the source code of an SVG.",
           "values": [
             {
               "name": "text"
@@ -45,6 +45,9 @@
             },
             {
               "name": "image"
+            },
+            {
+              "name": "svg"
             }
           ]
         },

@@ -5,7 +5,7 @@
  */
 
 export type CopyButtonIcon = 'end' | 'start' | 'none';
-export type CopyButtonFormat = 'text' | 'html' | 'image';
+export type CopyButtonFormat = 'text' | 'html' | 'image' | 'svg';
 
 export interface CopyButtonMessages {
   /** Tooltip at rest, and first word of the accessible name. English: "Copy". */
@@ -18,6 +18,19 @@ export interface CopyButtonMessages {
   masked?: string;
   /** Accessible name of an image button without alt text, after `copy`. English: "image". */
   image?: string;
+  /** Accessible name of an svg button without text, after `copy`. English: "SVG code". */
+  svg?: string;
+}
+
+/** Detail of `copy-request`: change it in the listener, or call preventDefault() to cancel. */
+export interface CopyRequestDetail {
+  readonly format: CopyButtonFormat;
+  /** The plain text about to be copied (the SVG code with format svg). */
+  text: string;
+  /** With format html: the HTML about to be copied. */
+  html?: string;
+  /** With format image: the element or URL the PNG is made from. */
+  source?: HTMLImageElement | HTMLCanvasElement | SVGSVGElement | string | null;
 }
 
 export interface CopySuccessDetail {
@@ -83,8 +96,8 @@ export declare class CopyButton extends HTMLElement {
   readonly htmlToCopy: string;
 
   /**
-   * Copies (as set by `format`), shows the feedback and fires `copy-success` or `copy-error`.
-   * Call it during a user action (click, key press). Resolves to whether the text was copied.
+   * Fires `copy-request` (cancelable), copies (as set by `format`), shows the feedback and fires `copy-success` or `copy-error`.
+   * Call it during a user action (click, key press). Resolves to whether the content was copied (false when disabled or canceled).
    */
   copy(): Promise<boolean>;
 
@@ -98,6 +111,7 @@ export declare class CopyButton extends HTMLElement {
 }
 
 export interface CopyButtonEventMap extends HTMLElementEventMap {
+  'copy-request': CustomEvent<CopyRequestDetail>;
   'copy-success': CustomEvent<CopySuccessDetail>;
   'copy-error': CustomEvent<CopyErrorDetail>;
 }
@@ -107,6 +121,7 @@ declare global {
     'gc-copy-button': CopyButton;
   }
   interface HTMLElementEventMap {
+    'copy-request': CustomEvent<CopyRequestDetail>;
     'copy-success': CustomEvent<CopySuccessDetail>;
     'copy-error': CustomEvent<CopyErrorDetail>;
   }
