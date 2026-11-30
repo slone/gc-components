@@ -59,8 +59,12 @@ function fakeClipboard() {
       ? active.value.slice(active.selectionStart, active.selectionEnd) : null;
     const call = { command, text };
     if (active) {
+      // A synthetic event: Firefox ignores the clipboardData of the ClipboardEvent
+      // constructor, so the DataTransfer is attached as an own property.
       const data = new DataTransfer();
-      active.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true, composed: true }));
+      const event = new ClipboardEvent('copy', { bubbles: true, cancelable: true, composed: true });
+      Object.defineProperty(event, 'clipboardData', { value: data });
+      active.dispatchEvent(event);
       const html = data.getData('text/html');
       if (html) Object.assign(call, { html, plain: data.getData('text/plain') });
     }
