@@ -174,16 +174,17 @@ test.describe('feedback', () => {
   });
 
   test('a second copy restarts the feedback and is announced again', async ({ page, mount }) => {
-    await mount('<gc-copy-button feedback-duration="600">K</gc-copy-button>');
+    await mount('<gc-copy-button feedback-duration="1500">K</gc-copy-button>');
     const el = page.locator('gc-copy-button');
     await el.click();
     await expect.poll(() => shadowText(el, 'status')).toBe('Copied!');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1000);
     await el.click();
     // Emptied, then filled again: a change that screen readers announce.
     expect(await shadowText(el, 'status')).toBe('');
     await expect.poll(() => shadowText(el, 'status')).toBe('Copied!');
-    await page.waitForTimeout(350); // 750 ms after the first click: still shown
+    // More than 1500 ms after the first click, well under 1500 ms after the second: still shown.
+    await page.waitForTimeout(600);
     expect((await a11y(el)).states).toEqual(['copied']);
   });
 
