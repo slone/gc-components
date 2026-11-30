@@ -54,10 +54,12 @@ export const execCalls = (page) => page.evaluate(() => window.__exec);
 export function a11y(locator) {
   return locator.evaluate((el) => {
     const i = window.__internalsOf(el);
+    // Read through :state(), as the page's CSS sees them: WebKit's
+    // CustomStateSet.has() sometimes answers false while :state() matches.
     const states = [];
     try {
-      for (const s of ['copied', 'error', 'icon-only']) if (i.states.has(s)) states.push(s);
-    } catch { /* CustomStateSet not supported */ }
+      for (const s of ['copied', 'error', 'icon-only']) if (el.matches(`:state(${s})`)) states.push(s);
+    } catch { /* :state() not supported */ }
     return { role: i.role, ariaLabel: i.ariaLabel, ariaDisabled: i.ariaDisabled, states };
   });
 }
