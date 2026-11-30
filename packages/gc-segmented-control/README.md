@@ -48,7 +48,7 @@ import { SegmentedControl, Segment } from './gc-segmented-control.js';
 
 The module defines two elements, `<gc-segmented-control>` and `<gc-segment>`, only once even if the file is imported several times.
 
-> ES modules do not load from `file://`. Serve the page over HTTP, for example with `python -m http.server` in this folder, then open `http://localhost:8000/demo.html`.
+> ES modules do not load from `file://`. Serve the page over HTTP, for example with `python3 -m http.server` in this folder, then open `http://localhost:8000/demo.html`.
 
 ## Usage
 
@@ -259,7 +259,7 @@ No build step. From the root of the monorepo:
 ```sh
 npm install
 npx playwright test packages/gc-segmented-control
-python -m http.server 8000   # then open http://localhost:8000/packages/gc-segmented-control/demo.html
+python3 -m http.server 8000   # then open http://localhost:8000/packages/gc-segmented-control/demo.html
 ```
 
 ## License

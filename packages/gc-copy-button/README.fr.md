@@ -280,7 +280,7 @@ Pas d’étape de build. Depuis la racine du monorepo :
 ```sh
 npm install
 npx playwright test packages/gc-copy-button
-python -m http.server 8000   # puis ouvrir http://localhost:8000/packages/gc-copy-button/demo.html
+python3 -m http.server 8000   # puis ouvrir http://localhost:8000/packages/gc-copy-button/demo.html
 ```
 
 ## Licence

@@ -47,7 +47,7 @@ npx playwright test packages/gc-toggle-switch
 npm run analyze               # regenerate custom-elements.json and vscode.html-custom-data.json
 ```
 
-To view a demo, serve the repository root over HTTP (`python -m http.server 8000`) and open <http://localhost:8000/packages/gc-toggle-switch/demo.html>.
+To view a demo, serve the repository root over HTTP (`python3 -m http.server 8000`) and open <http://localhost:8000/packages/gc-toggle-switch/demo.html>.
 
 The tests load each component as a native ES module from a fake origin (no server) and cover forms, keyboard, pointer, events, the ARIA state exposed through `ElementInternals`, and axe WCAG audits.
 
