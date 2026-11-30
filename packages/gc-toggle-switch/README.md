@@ -55,7 +55,7 @@ The file is also available from the jsDelivr CDN. Pin a version in production:
 
 Use the `npm/` URL above rather than a `gh/` URL to the repository: in the repository, `gc-toggle-switch.js` imports the shared `gc-base` helpers, which are inlined only into the published file. The old `gh/slone/gc-toggle-switch@v1.x.y/…` URLs keep working.
 
-> ES modules do not load from `file://`. Serve the page over HTTP, for example with `python -m http.server` in this folder, then open `http://localhost:8000/demo.html`.
+> ES modules do not load from `file://`. Serve the page over HTTP, for example with `python3 -m http.server` in this folder, then open `http://localhost:8000/demo.html`.
 
 ## Usage
 

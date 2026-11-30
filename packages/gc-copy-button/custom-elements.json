@@ -1,0 +1,373 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "gc-copy-button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A button that copies to the clipboard: its own text by default, the `value`\nattribute, or the content of the element named by `for`; as plain text,\nformatted HTML or a PNG image.",
+          "name": "CopyButton",
+          "cssProperties": [
+            {
+              "description": "Text decoration of the text (shorthand).",
+              "name": "--copy-underline",
+              "default": "underline dotted 1px"
+            },
+            {
+              "description": "Text decoration on hover and focus.",
+              "name": "--copy-underline-hover",
+              "default": "underline solid 1px"
+            },
+            {
+              "description": "Distance between the text and its underline.",
+              "name": "--copy-underline-offset",
+              "default": "0.2em"
+            },
+            {
+              "description": "Size of the icon.",
+              "name": "--copy-icon-size",
+              "default": "0.9em"
+            },
+            {
+              "description": "Space between the text and the icon.",
+              "name": "--copy-icon-gap",
+              "default": "0.3em"
+            },
+            {
+              "description": "Colour of the icon at rest (defaults to the text colour).",
+              "name": "--copy-icon-color"
+            },
+            {
+              "description": "Text and icon colour on hover.",
+              "name": "--copy-hover-color"
+            },
+            {
+              "description": "Icon colour after a successful copy.",
+              "name": "--copy-success-color"
+            },
+            {
+              "description": "Icon and tooltip colour after a failed copy.",
+              "name": "--copy-error-color"
+            },
+            {
+              "description": "Colour of the ring that pulses around the element after a copy (`transparent` to turn it off).",
+              "name": "--copy-flash-color"
+            },
+            {
+              "description": "Focus ring colour.",
+              "name": "--copy-focus-color"
+            },
+            {
+              "description": "Tooltip background.",
+              "name": "--copy-tooltip-background"
+            },
+            {
+              "description": "Tooltip text colour.",
+              "name": "--copy-tooltip-color"
+            },
+            {
+              "description": "Animation duration.",
+              "name": "--copy-duration",
+              "default": "150ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The icon box (all three icons).",
+              "name": "icon"
+            },
+            {
+              "description": "The bubble that says \"Copy\", then \"Copied!\".",
+              "name": "tooltip"
+            },
+            {
+              "description": "The bullets shown instead of the text with `masked`.",
+              "name": "masked"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The visible content. Copied unless `value` or `for` is set. May be empty (icon only).",
+              "name": ""
+            },
+            {
+              "description": "Replaces the copy icon.",
+              "name": "icon"
+            },
+            {
+              "description": "Replaces the check mark shown after a copy.",
+              "name": "success-icon"
+            },
+            {
+              "description": "Replaces the cross shown when the copy fails.",
+              "name": "error-icon"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerMessages",
+              "static": true,
+              "parameters": [
+                {
+                  "name": "lang",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "entries",
+                  "type": {
+                    "text": "{ copy?: string, copied?: string, failed?: string, masked?: string, image?: string, svg?: string }"
+                  }
+                }
+              ],
+              "description": "Adds or overrides the built-in texts for a language, e.g.\n`CopyButton.registerMessages('de', { copy: 'Kopieren', copied: 'Kopiert!', failed: 'Kopieren fehlgeschlagen' })`.\nThe language comes from the closest `lang` attribute, else the browser."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "What to copy instead of the element's own content: a text, an HTML string\n(format html) or an image URL (format image). `null` when the attribute is absent.",
+              "type": {
+                "text": "string | null"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "htmlFor",
+              "description": "Id of the element to copy from (reflects the `for` attribute, as `<label>.htmlFor`).",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "format",
+              "description": "What goes on the clipboard: `text` (default), `html`, `image` (PNG) or `svg` (SVG source code).",
+              "type": {
+                "text": "'text' | 'html' | 'image' | 'svg'"
+              },
+              "attribute": "format"
+            },
+            {
+              "kind": "field",
+              "name": "masked",
+              "description": "Shows the first characters followed by bullets instead of the text. The full text is still copied.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "masked"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "icon",
+              "description": "Position of the icon: `end` (default), `start` or `none`.",
+              "type": {
+                "text": "'end' | 'start' | 'none'"
+              },
+              "attribute": "icon"
+            },
+            {
+              "kind": "field",
+              "name": "feedbackDuration",
+              "description": "How long, in milliseconds, the \"Copied!\" feedback stays.",
+              "type": {
+                "text": "number"
+              },
+              "default": "2000",
+              "attribute": "feedback-duration"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "description": "The element named by `for`, if any (in the same document or shadow root).",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "textToCopy",
+              "description": "The plain text that a copy would put on the clipboard right now (with\nformat html, the plain-text version; with format svg, the SVG code; with\nformat image, an empty string).",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "htmlToCopy",
+              "description": "The HTML that a copy with format html would put on the clipboard right now.",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "copy",
+              "description": "Fires `copy-request` (cancelable), copies to the clipboard (as set by\n`format`), shows the feedback and fires `copy-success` or `copy-error`. Browsers only allow it during a user\naction (a click, a key press): call it from such an event handler.\nDoes nothing and resolves to `false` when the button is disabled or the copy-request event is canceled.",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "requestUpdate",
+              "description": "Refreshes the accessible name, texts and states. Called automatically;\npublic so that a page can force it after changing something it cannot see."
+            }
+          ],
+          "events": [
+            {
+              "name": "copy-request",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Before copying. Cancelable: preventDefault() cancels the copy. `detail`: `{ format, text, html?, source? }`, whose `text`, `html` and `source` (format image: element or URL) may be changed. Bubbles and is composed."
+            },
+            {
+              "name": "copy-success",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The content was copied. `detail`: `{ format, text, html?, blob? }`. Bubbles and is composed."
+            },
+            {
+              "name": "copy-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The content could not be copied. `detail`: `{ format, text, error }`. Bubbles and is composed."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "What to copy, instead of the element's own content: a text, an HTML string (format html), an image URL (format image) or SVG code (format svg).",
+              "fieldName": "value"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string"
+              },
+              "description": "Id of the element to copy from: the value of a form field, else its text, HTML or image."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The button cannot be used and is not focusable.",
+              "fieldName": "disabled",
+              "default": "false"
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "'end' | 'start' | 'none'"
+              },
+              "description": "Position of the icon, or none. Defaults to end.",
+              "fieldName": "icon"
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "'text' | 'html' | 'image' | 'svg'"
+              },
+              "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, a PNG image, or the source code of an SVG.",
+              "fieldName": "format"
+            },
+            {
+              "name": "masked",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the first characters followed by bullets instead of the text (format text). The full text is still copied.",
+              "fieldName": "masked",
+              "default": "false"
+            },
+            {
+              "type": {
+                "text": "number"
+              },
+              "description": "How long, in ms, the \"Copied!\" feedback stays. Defaults to 2000.",
+              "name": "feedback-duration",
+              "fieldName": "feedbackDuration",
+              "default": "2000"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "Shown for `feedback-duration` ms after a successful copy.",
+              "name": "copied"
+            },
+            {
+              "description": "Shown for `feedback-duration` ms after a failed copy.",
+              "name": "error"
+            },
+            {
+              "description": "The element has no text: only the icon is shown.",
+              "name": "icon-only"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "tagName": "gc-copy-button",
+          "customElement": true,
+          "summary": "Click or press Enter / Space to copy a text, HTML or an image to the clipboard."
+        },
+        {
+          "kind": "variable",
+          "name": "format"
+        },
+        {
+          "kind": "variable",
+          "name": "text"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CopyButton",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "gc-copy-button.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gc-copy-button",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "gc-copy-button.js"
+          }
+        }
+      ]
+    }
+  ]
+}

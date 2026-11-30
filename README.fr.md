@@ -8,6 +8,7 @@ Composants web accessibles, sans framework ni dépendance à l'exécution : des 
 |---|---|---|
 | [`<gc-toggle-switch>`](packages/gc-toggle-switch/README.fr.md) | [`gc-toggle-switch`](https://www.npmjs.com/package/gc-toggle-switch) | [démo](https://slone.github.io/gc-components/gc-toggle-switch/?lang=fr) |
 | [`<gc-segmented-control>`](packages/gc-segmented-control/README.fr.md) | [`gc-segmented-control`](https://www.npmjs.com/package/gc-segmented-control) | [démo](https://slone.github.io/gc-components/gc-segmented-control/?lang=fr) |
+| [`<gc-copy-button>`](packages/gc-copy-button/README.fr.md) | [`gc-copy-button`](https://www.npmjs.com/package/gc-copy-button) | [démo](https://slone.github.io/gc-components/gc-copy-button/?lang=fr) |
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/gc-toggle-switch@1/gc-toggle-switch.js"></script>
@@ -24,6 +25,7 @@ packages/
     test/fixtures.js    fixtures Playwright communes
   gc-toggle-switch/   un dossier par paquet publié
   gc-segmented-control/
+  gc-copy-button/
 custom-elements-manifest.config.mjs
 playwright.config.js
 tools/                pack (intégration de gc-base), publication, site, nouveau composant
@@ -45,7 +47,7 @@ npx playwright test packages/gc-toggle-switch
 npm run analyze               # regénère custom-elements.json et vscode.html-custom-data.json
 ```
 
-Pour voir une démo, servez la racine du dépôt en HTTP (`python -m http.server 8000`) et ouvrez <http://localhost:8000/packages/gc-toggle-switch/demo.html>.
+Pour voir une démo, servez la racine du dépôt en HTTP (`python3 -m http.server 8000`) et ouvrez <http://localhost:8000/packages/gc-toggle-switch/demo.html>.
 
 Les tests chargent chaque composant comme module ES natif depuis une origine fictive (sans serveur) et couvrent les formulaires, le clavier, le pointeur, les événements, l'état ARIA exposé via `ElementInternals` et des audits WCAG axe.
 

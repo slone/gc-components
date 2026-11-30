@@ -1,0 +1,52 @@
+{
+  "name": "gc-copy-button",
+  "version": "0.1.0",
+  "description": "Accessible copy-to-clipboard button: a native, dependency-free Custom Element with visual and spoken feedback.",
+  "type": "module",
+  "main": "gc-copy-button.js",
+  "module": "gc-copy-button.js",
+  "types": "gc-copy-button.d.ts",
+  "customElements": "custom-elements.json",
+  "exports": {
+    ".": {
+      "types": "./gc-copy-button.d.ts",
+      "default": "./gc-copy-button.js"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./vscode.html-custom-data.json": "./vscode.html-custom-data.json"
+  },
+  "files": [
+    "gc-copy-button.js",
+    "gc-copy-button.d.ts",
+    "custom-elements.json",
+    "vscode.html-custom-data.json",
+    "README.fr.md"
+  ],
+  "scripts": {
+    "analyze": "cem analyze --config ../../custom-elements-manifest.config.mjs",
+    "prepack": "npm run analyze && node ../../tools/pack.mjs prepack",
+    "postpack": "node ../../tools/pack.mjs postpack"
+  },
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "copy",
+    "clipboard",
+    "copy-to-clipboard",
+    "copy-button",
+    "gc-copy-button",
+    "accessibility",
+    "a11y"
+  ],
+  "author": "Chantraine.net",
+  "license": "MIT",
+  "homepage": "https://github.com/slone/gc-components/tree/main/packages/gc-copy-button#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slone/gc-components.git",
+    "directory": "packages/gc-copy-button"
+  },
+  "bugs": {
+    "url": "https://github.com/slone/gc-components/issues"
+  }
+}

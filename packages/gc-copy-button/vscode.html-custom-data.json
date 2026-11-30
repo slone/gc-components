@@ -1,0 +1,72 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "gc-copy-button",
+      "description": "A button that copies to the clipboard: its own text by default, the `value`\nattribute, or the content of the element named by `for`; as plain text,\nformatted HTML or a PNG image.",
+      "attributes": [
+        {
+          "name": "value",
+          "description": "What to copy, instead of the element's own content: a text, an HTML string (format html), an image URL (format image) or SVG code (format svg)."
+        },
+        {
+          "name": "for",
+          "description": "Id of the element to copy from: the value of a form field, else its text, HTML or image."
+        },
+        {
+          "name": "disabled",
+          "description": "The button cannot be used and is not focusable.",
+          "valueSet": "v"
+        },
+        {
+          "name": "icon",
+          "description": "Position of the icon, or none. Defaults to end.",
+          "values": [
+            {
+              "name": "end"
+            },
+            {
+              "name": "start"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "format",
+          "description": "What goes on the clipboard: plain text (default), HTML with a plain-text version, a PNG image, or the source code of an SVG.",
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "html"
+            },
+            {
+              "name": "image"
+            },
+            {
+              "name": "svg"
+            }
+          ]
+        },
+        {
+          "name": "masked",
+          "description": "Shows the first characters followed by bullets instead of the text (format text). The full text is still copied.",
+          "valueSet": "v"
+        },
+        {
+          "name": "feedback-duration",
+          "description": "How long, in ms, the \"Copied!\" feedback stays. Defaults to 2000."
+        }
+      ],
+      "references": [
+        {
+          "name": "Documentation",
+          "url": "https://github.com/slone/gc-components/tree/main/packages/gc-copy-button#readme"
+        }
+      ]
+    }
+  ]
+}

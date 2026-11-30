@@ -55,7 +55,7 @@ Le fichier est aussi disponible par CDN via jsDelivr. En production, fixez une v
 
 Préférez l'URL `npm/` ci-dessus à une URL `gh/` vers le dépôt : dans le dépôt, `gc-toggle-switch.js` importe les utilitaires partagés `gc-base`, qui ne sont intégrés que dans le fichier publié. Les anciennes URLs `gh/slone/gc-toggle-switch@v1.x.y/…` restent valides.
 
-> Un module ES ne se charge pas depuis `file://`. Servez la page en HTTP, par exemple avec `python -m http.server` dans ce dossier, puis ouvrez `http://localhost:8000/demo.html`.
+> Un module ES ne se charge pas depuis `file://`. Servez la page en HTTP, par exemple avec `python3 -m http.server` dans ce dossier, puis ouvrez `http://localhost:8000/demo.html`.
 
 ## Usage
 
