@@ -179,10 +179,17 @@ test.describe('feedback', () => {
     await el.click();
     await expect.poll(() => shadowText(el, 'status')).toBe('Copied!');
     await page.waitForTimeout(1000);
+    // Record every text the live region takes: the empty step lasts only 50 ms,
+    // too short to be read reliably from the test once the click returns.
+    await el.evaluate((e) => {
+      const status = e.shadowRoot.querySelector('.status');
+      window.__statusTexts = [];
+      new MutationObserver(() => window.__statusTexts.push(status.textContent))
+        .observe(status, { childList: true, characterData: true, subtree: true });
+    });
     await el.click();
     // Emptied, then filled again: a change that screen readers announce.
-    expect(await shadowText(el, 'status')).toBe('');
-    await expect.poll(() => shadowText(el, 'status')).toBe('Copied!');
+    await expect.poll(() => page.evaluate(() => window.__statusTexts)).toEqual(['', 'Copied!']);
     // More than 1500 ms after the first click, well under 1500 ms after the second: still shown.
     await page.waitForTimeout(600);
     expect((await a11y(el)).states).toEqual(['copied']);
