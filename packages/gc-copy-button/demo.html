@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&lt;gc-copy-button&gt; — demo</title>
+  <script type="module" src="./gc-copy-button.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #16181d);
+      --fg: light-dark(#1b1d22, #e6e8ec);
+      --muted: light-dark(#5a606b, #a3a9b5);
+      --card: light-dark(#f5f6f8, #1f2229);
+      --border: light-dark(#d9dce2, #343842);
+      --code: light-dark(#eceef2, #2a2e37);
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    body { margin: 0; background: var(--bg); color: var(--fg); }
+    main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.6rem; margin: 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+    p.lead { color: var(--muted); margin: .25rem 0 1.5rem; }
+    code { background: var(--code); padding: .05em .35em; border-radius: .25em; font-size: .9em; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem 1.25rem; margin-block: 1rem; }
+    section > p { margin: .5rem 0; }
+    .note { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: .9rem; }
+    .toolbar label { color: var(--muted); margin-inline-end: .35rem; }
+    select, input { font: inherit; padding: .3rem .5rem; border-radius: .4rem; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+    pre { background: var(--code); padding: .75rem; border-radius: .5rem; overflow: auto; margin: .75rem 0 0; min-height: 1.5em; }
+    #log { max-height: 10rem; }
+
+    /* Colour swatches */
+    .swatches { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 0; margin: .5rem 0 0; list-style: none; }
+    .swatches li { display: flex; align-items: center; gap: .5rem; }
+    .swatches i { width: 1.25rem; height: 1.25rem; border-radius: .3rem; border: 1px solid var(--border); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* A field with a copy button inside */
+    .field { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--bg); padding-inline-end: .35rem; }
+    .field input { border: 0; background: none; width: 18rem; max-width: 60vw; }
+    .field input:focus-visible { outline: none; }
+    .field:focus-within { outline: 2px solid light-dark(#0b57d0, #a8c7fa); outline-offset: 1px; }
+
+    /* A code block with its button in the corner */
+    .code { position: relative; }
+    .code pre { padding-inline-end: 3rem; }
+    .code gc-copy-button { position: absolute; top: .5rem; inset-inline-end: .5rem; font-size: 1.1rem; }
+
+    /* CSS-driven variants */
+    .chip {
+      display: inline-block;
+      padding: .1em .5em;
+      border-radius: .35em;
+      background: var(--code);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .9em;
+      --copy-underline: none;
+      --copy-underline-hover: none;
+    }
+    .chip:hover { background: light-dark(#dfe2e8, #353a45); }
+    .pill {
+      display: inline-block;
+      padding: .35em .9em;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      --copy-underline: none;
+      --copy-underline-hover: none;
+    }
+    .pill:hover { border-color: currentColor; }
+    .brand {
+      --copy-underline: underline dashed 1.5px light-dark(#8250df, #c297ff);
+      --copy-underline-hover: underline solid 1.5px light-dark(#8250df, #c297ff);
+      --copy-icon-color: light-dark(#8250df, #c297ff);
+      --copy-success-color: light-dark(#8250df, #c297ff);
+      --copy-tooltip-background: light-dark(#8250df, #c297ff);
+      --copy-tooltip-color: light-dark(#ffffff, #1b0d33);
+    }
+    .big { font-size: 1.6rem; font-weight: 600; }
+
+    /* Before the module loads: same look, no layout shift (see README). */
+    gc-copy-button:not(:defined) { text-decoration: underline dotted; text-underline-offset: .2em; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>&lt;gc-copy-button&gt;</h1>
+    <div class="toolbar">
+      <span><label for="langPicker" data-i18n="langGroup">Language</label>
+        <select id="langPicker"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select></span>
+      <span><label for="themePicker" data-i18n="themeGroup">Theme</label>
+        <select id="themePicker">
+          <option value="" data-i18n="themeSystem">System</option>
+          <option value="light" data-i18n="themeLight">Light</option>
+          <option value="dark" data-i18n="themeDark">Dark</option>
+        </select></span>
+    </div>
+  </header>
+  <p class="lead" data-i18n="lead">Click, or press Enter or Space, to copy a text to the clipboard. Visual and spoken feedback, no dependency.</p>
+
+  <section>
+    <h2 data-i18n="tTitle">In a sentence (default look)</h2>
+    <p><span data-i18n="order">Your order number is</span> <gc-copy-button id="order">FR-2026-11-4821</gc-copy-button>.</p>
+    <p><span data-i18n="contact">Write to us at</span> <gc-copy-button id="email">hello@example.com</gc-copy-button>
+      <span data-i18n="or">or call</span> <gc-copy-button id="phone">+33 1 23 45 67 89</gc-copy-button>.</p>
+    <ul class="swatches mono">
+      <li><i style="background:#0b57d0"></i><gc-copy-button>#0b57d0</gc-copy-button></li>
+      <li><i style="background:#1a7f37"></i><gc-copy-button>#1a7f37</gc-copy-button></li>
+      <li><i style="background:#c62828"></i><gc-copy-button>#c62828</gc-copy-button></li>
+      <li><i style="background:#8250df"></i><gc-copy-button>#8250df</gc-copy-button></li>
+    </ul>
+    <p class="note" data-i18n="tNote">Hover to see the hint, click to copy. With the keyboard: Tab, then Enter or Space. Selecting part of the text with the mouse does not copy it.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="sTitle">Copy something else</h2>
+    <p><gc-copy-button id="invite" value="https://example.com/invite/7Gk2pQ" icon="start" data-i18n="invite">Copy the invitation link</gc-copy-button>
+      <span class="note" data-i18n="inviteNote">(<code>value</code>: the text copied differs from the text shown)</span></p>
+    <p>
+      <label for="apiKey" data-i18n="apiKey">API key</label><br>
+      <span class="field">
+        <input id="apiKey" class="mono" value="sk_live_51HxQ2eLkd93ZpQ" spellcheck="false">
+        <gc-copy-button for="apiKey" data-i18n-label="copyKey" aria-label="Copy the API key"></gc-copy-button>
+      </span>
+      <span class="note" data-i18n="apiNote">(<code>for</code> an input: its current value; edit it, then copy)</span>
+    </p>
+    <div class="code">
+      <pre id="install"><code>npm install gc-copy-button</code></pre>
+      <gc-copy-button for="install" data-i18n-label="copyCmd" aria-label="Copy the command"></gc-copy-button>
+    </div>
+    <p class="note" data-i18n="sNote">Without text, only the icon is shown, with a 24 × 24 px target. Give it an <code>aria-label</code>.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="cTitle">Styles</h2>
+    <p><span data-i18n="chip">Code chip, no underline:</span> <gc-copy-button class="chip">git switch -c feature</gc-copy-button></p>
+    <p><span data-i18n="pill">Pill:</span> <gc-copy-button class="pill" value="DEMO-50" data-i18n="coupon">Coupon DEMO-50</gc-copy-button></p>
+    <p><span data-i18n="brand">Brand colour (CSS properties):</span> <gc-copy-button class="brand">0x1F4A9C</gc-copy-button></p>
+    <p><span data-i18n="start">Icon before:</span> <gc-copy-button icon="start">ISBN 978-2-07-036024-5</gc-copy-button>
+      · <span data-i18n="noIcon">no icon:</span> <gc-copy-button icon="none">48.8584, 2.2945</gc-copy-button></p>
+    <p class="big"><gc-copy-button>FR76 3000 6000 0112 3456 7890 189</gc-copy-button></p>
+    <p dir="rtl" lang="ar"><gc-copy-button>مرحبا بالعالم</gc-copy-button> ← RTL</p>
+    <p><span data-i18n="disabled">Disabled:</span> <gc-copy-button disabled>N/A</gc-copy-button></p>
+  </section>
+
+  <section>
+    <h2 data-i18n="logTitle">Event log</h2>
+    <pre id="log"></pre>
+    <p class="note" data-i18n="logNote">Paste here to check the clipboard:</p>
+    <input id="paste" style="width:100%; box-sizing:border-box" data-i18n-label="pasteLabel" aria-label="Paste area">
+  </section>
+</main>
+
+<script type="module">
+  import './gc-copy-button.js';
+
+  // ---- Translations --------------------------------------------------------
+  const I18N = {
+    en: {
+      title: '<gc-copy-button> — demo',
+      langGroup: 'Language', themeGroup: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
+      lead: 'Click, or press Enter or Space, to copy a text to the clipboard. Visual and spoken feedback, no dependency.',
+      tTitle: 'In a sentence (default look)', order: 'Your order number is', contact: 'Write to us at', or: 'or call',
+      tNote: 'Hover to see the hint, click to copy. With the keyboard: Tab, then Enter or Space. Selecting part of the text with the mouse does not copy it.',
+      sTitle: 'Copy something else', invite: 'Copy the invitation link',
+      inviteNote: '(<code>value</code>: the text copied differs from the text shown)',
+      apiKey: 'API key', copyKey: 'Copy the API key', apiNote: '(<code>for</code> an input: its current value; edit it, then copy)',
+      copyCmd: 'Copy the command',
+      sNote: 'Without text, only the icon is shown, with a 24 × 24 px target. Give it an <code>aria-label</code>.',
+      cTitle: 'Styles', chip: 'Code chip, no underline:', pill: 'Pill:', coupon: 'Coupon DEMO-50',
+      brand: 'Brand colour (CSS properties):', start: 'Icon before:', noIcon: 'no icon:', disabled: 'Disabled:',
+      logTitle: 'Event log', logNote: 'Paste here to check the clipboard:', pasteLabel: 'Paste area',
+    },
+    fr: {
+      title: '<gc-copy-button> — démonstration',
+      langGroup: 'Langue', themeGroup: 'Thème', themeSystem: 'Système', themeLight: 'Clair', themeDark: 'Sombre',
+      lead: 'Cliquez, ou appuyez sur Entrée ou Espace, pour copier un texte dans le presse-papiers. Retour visuel et vocal, sans dépendance.',
+      tTitle: 'Dans une phrase (aspect par défaut)', order: 'Votre numéro de commande est', contact: 'Écrivez-nous à', or: 'ou appelez le',
+      tNote: 'Survolez pour voir l’indication, cliquez pour copier. Au clavier : Tab, puis Entrée ou Espace. Sélectionner une partie du texte à la souris ne le copie pas.',
+      sTitle: 'Copier autre chose', invite: 'Copier le lien d’invitation',
+      inviteNote: '(<code>value</code> : le texte copié diffère du texte affiché)',
+      apiKey: 'Clé d’API', copyKey: 'Copier la clé d’API', apiNote: '(<code>for</code> vers un champ : sa valeur actuelle ; modifiez-la, puis copiez)',
+      copyCmd: 'Copier la commande',
+      sNote: 'Sans texte, seule l’icône s’affiche, avec une cible de 24 × 24 px. Donnez-lui un <code>aria-label</code>.',
+      cTitle: 'Styles', chip: 'Pastille de code, sans soulignement :', pill: 'Pilule :', coupon: 'Code promo DEMO-50',
+      brand: 'Couleur de marque (propriétés CSS) :', start: 'Icône avant :', noIcon: 'sans icône :', disabled: 'Désactivé :',
+      logTitle: 'Journal des événements', logNote: 'Collez ici pour vérifier le presse-papiers :', pasteLabel: 'Zone de collage',
+    },
+  };
+
+  let lang = 'en';
+  const t = (key) => I18N[lang][key] ?? I18N.en[key] ?? key;
+  const langPicker = document.getElementById('langPicker');
+
+  function readLang() {
+    const fromUrl = new URLSearchParams(location.search).get('lang');
+    if (fromUrl in I18N) return fromUrl;
+    try { const saved = localStorage.getItem('gc-copy-button-demo-lang'); if (saved in I18N) return saved; } catch {}
+    return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = lang; // also switches the "Copy" / "Copied!" texts of the buttons
+    document.title = t('title');
+    // Translations are static strings from this file (trusted), some with <code> markup.
+    for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
+    for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+    langPicker.value = lang;
+    try { localStorage.setItem('gc-copy-button-demo-lang', lang); } catch {}
+  }
+  langPicker.addEventListener('change', () => applyLang(langPicker.value));
+  applyLang(readLang());
+
+  // ---- Theme ---------------------------------------------------------------
+  document.getElementById('themePicker').addEventListener('change', (e) => {
+    const theme = e.target.value;
+    if (theme) document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+  });
+
+  // ---- Event log -----------------------------------------------------------
+  const log = document.getElementById('log');
+  const line = (s) => { log.textContent = `${s}\n${log.textContent}`; };
+  document.addEventListener('copy-success', (e) => line(`copy-success  ${JSON.stringify(e.detail.text)}`));
+  document.addEventListener('copy-error', (e) => line(`copy-error    ${e.detail.error?.name ?? e.detail.error}`));
+</script>
+</body>
+</html>

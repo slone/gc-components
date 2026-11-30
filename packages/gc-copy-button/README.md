@@ -1,0 +1,239 @@
+# `<gc-copy-button>`
+
+**English** · [Français](README.fr.md)
+
+A button that copies a text to the clipboard in one click: a native Custom Element (the `gc-` prefix avoids name clashes with other libraries), with no framework or dependency, accessible, with visual and spoken feedback. It is part of the [gc-components](https://github.com/slone/gc-components) family, with [`<gc-toggle-switch>`](../gc-toggle-switch/) and [`<gc-segmented-control>`](../gc-segmented-control/), and follows the same conventions.
+
+By default it blends into the text: a dotted underline and a small "copy" icon (two overlapping sheets). On hover or keyboard focus, a tooltip says "Copy"; after a click, the icon turns into a check mark and the tooltip says "Copied!".
+
+![Preview of the demo page: codes, e-mail address and colours with their copy icon, an API key field, a code block and styled variants](docs/preview.png)
+
+**Live demo:** <https://slone.github.io/gc-components/gc-copy-button/> (source: [`demo.html`](demo.html), in English and French).
+
+## Installation
+
+With npm and a bundler:
+
+```sh
+npm install gc-copy-button
+```
+
+```js
+import 'gc-copy-button';
+```
+
+From the jsDelivr CDN (pin a version in production):
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/gc-copy-button@0.1.0/gc-copy-button.js"></script>
+```
+
+Without npm, there is nothing to build. Copy `gc-copy-button.js` from the npm package (or jsDelivr) into your project and import it as an ES module:
+
+```html
+<script type="module" src="./gc-copy-button.js"></script>
+```
+
+or, from another module:
+
+```js
+import { CopyButton } from './gc-copy-button.js';
+```
+
+The module defines `<gc-copy-button>` only once, even if the file is imported several times.
+
+## Usage
+
+```html
+<!-- Copies its own text -->
+<p>Your order number is <gc-copy-button>FR-2026-11-4821</gc-copy-button>.</p>
+
+<!-- Copies another text than the one shown -->
+<gc-copy-button value="https://example.com/invite/7Gk2pQ">Copy the invitation link</gc-copy-button>
+
+<!-- Copies the current value of a field, or the text of an element (by id) -->
+<input id="api-key" value="sk_live_51HxQ2e">
+<gc-copy-button for="api-key" aria-label="Copy the API key"></gc-copy-button>
+
+<pre id="install"><code>npm install gc-copy-button</code></pre>
+<gc-copy-button for="install" aria-label="Copy the command"></gc-copy-button>
+```
+
+What is copied, in this order:
+
+1. the `value` attribute, if present;
+2. else, with `for="id"`, the element with that id in the same document or shadow root: the **value** of an `<input>`, `<textarea>`, `<select>`, `<output>` or form-associated custom element, the **text content** (trimmed) of any other element;
+3. else the element's own text content, trimmed.
+
+Without text, the element shows only the icon, with a 24 × 24 px target: give it an `aria-label`.
+
+## Attributes
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string | — | Text to copy instead of the element's own text. |
+| `for` | id | — | Copies the value or text of that element. |
+| `disabled` | boolean | `false` | Cannot be used; not focusable. |
+| `icon` | `end` \| `start` \| `none` | `end` | Position of the icon, or no icon. |
+| `feedback-duration` | number (ms) | `2000` | How long the "Copied!" feedback stays. |
+| `aria-label` | string | — | Replaces the default accessible name (see [Accessibility](#accessibility)). |
+
+## JavaScript properties and methods
+
+| Member | Description |
+|---|---|
+| `value` | Reflects `value` (`null` when absent). |
+| `htmlFor` | Reflects `for`, as `<label>.htmlFor`. |
+| `disabled`, `icon`, `feedbackDuration` | Reflect the attributes. |
+| `target` (read-only) | The element named by `for`, or `null`. |
+| `textToCopy` (read-only) | The text a copy would put on the clipboard now. |
+| `copy()` | Copies, shows the feedback, fires the events. Returns a `Promise<boolean>`. Browsers only allow it during a user action (in a `click` or `keydown` handler). |
+| `CopyButton.registerMessages(lang, { copy, copied, failed })` | Adds or overrides the texts for a language. |
+
+```js
+// German texts, for every button of the page in lang="de"
+customElements.get('gc-copy-button').registerMessages('de', {
+  copy: 'Kopieren', copied: 'Kopiert!', failed: 'Kopieren fehlgeschlagen',
+});
+```
+
+## Events
+
+Both bubble and are composed (they cross shadow roots).
+
+| Event | `detail` | When |
+|---|---|---|
+| `copy-success` | `{ text }` | The text is on the clipboard. |
+| `copy-error` | `{ text, error }` | The browser refused (no permission, no user action, no clipboard). |
+
+```js
+document.addEventListener('copy-success', (e) => analytics.track('copy', { text: e.detail.text }));
+```
+
+## Look and customisation
+
+### CSS custom properties
+
+| Property | Default | Role |
+|---|---|---|
+| `--copy-underline` | `underline dotted 1px` (65 % of the text colour) | Text decoration of the text (`text-decoration` shorthand); `none` to remove it. |
+| `--copy-underline-hover` | `underline solid 1px` | Text decoration on hover and keyboard focus. |
+| `--copy-underline-offset` | `0.2em` | Distance between the text and its underline. |
+| `--copy-icon-size` | `0.9em` | Size of the icon. |
+| `--copy-icon-gap` | `0.3em` | Space between the text and the icon. |
+| `--copy-icon-color` | text colour | Colour of the icon at rest. |
+| `--copy-hover-color` | text colour | Text and icon colour on hover. |
+| `--copy-success-color` | green `#1a7f37` / `#3fb950` | Check mark after a copy. |
+| `--copy-error-color` | red `#c62828` / `#ff8a80` | Cross and tooltip after a failure. |
+| `--copy-focus-color` | `#0b57d0` / `#a8c7fa` | Focus ring. |
+| `--copy-tooltip-background` | `#1b1d22` / `#e6e8ec` | Tooltip background. |
+| `--copy-tooltip-color` | `#fff` / `#16181d` | Tooltip text. |
+| `--copy-duration` | `150ms` | Animation duration. |
+
+The pairs are the light / dark defaults: they follow the page's `color-scheme` through `light-dark()`.
+
+```css
+/* A code chip, without underline */
+gc-copy-button.chip {
+  padding: .1em .5em;
+  border-radius: .35em;
+  background: #eceef2;
+  font-family: ui-monospace, monospace;
+  --copy-underline: none;
+  --copy-underline-hover: none;
+}
+
+/* Brand colour */
+gc-copy-button.brand {
+  --copy-underline: underline dashed 1.5px #8250df;
+  --copy-icon-color: #8250df;
+  --copy-tooltip-background: #8250df;
+}
+```
+
+### Parts and custom states
+
+| Selector | Targets |
+|---|---|
+| `::part(icon)` | The icon box (copy, check mark and cross icons). |
+| `::part(tooltip)` | The "Copy" / "Copied!" bubble. `gc-copy-button::part(tooltip) { display: none }` removes it. |
+| `:state(copied)` | For `feedback-duration` ms after a copy. |
+| `:state(error)` | For `feedback-duration` ms after a failure. |
+| `:state(icon-only)` | The element has no text. |
+
+```css
+gc-copy-button:state(copied) { background: #dafbe1; }
+```
+
+### Slots
+
+| Slot | Content |
+|---|---|
+| (default) | The visible text. |
+| `icon` | Replaces the copy icon. |
+| `success-icon` | Replaces the check mark. |
+| `error-icon` | Replaces the cross. |
+
+```html
+<gc-copy-button>ABC-123<svg slot="icon" viewBox="0 0 24 24">…</svg></gc-copy-button>
+```
+
+### Before the script loads
+
+Until the module is loaded, the browser shows the text alone. To keep the look from the first paint:
+
+```css
+gc-copy-button:not(:defined) { text-decoration: underline dotted; text-underline-offset: .2em; }
+```
+
+## Accessibility
+
+- **Role and name**: `role="button"` through `ElementInternals`, without adding ARIA attributes to the DOM. The default name says what the button does and keeps the visible text (WCAG 2.5.3, *Label in Name*): "Copy FR-2026-11-4821" when it copies its own text, its text ("Copy the invitation link") when it copies something else, "Copy" when it has no text. An `aria-label` on the element replaces it.
+- **Keyboard**: in the tab order (`tabindex="0"`, unless the page sets its own); **Enter** copies on key press, **Space** on release, as a native button. Enter does not submit the surrounding form and Space does not scroll.
+- **Feedback for everyone**: visual (check mark, colour and "Copied!" tooltip, not colour alone) and spoken: a polite live region (`role="status"`) announces "Copied!" or "Copy failed", and again on each new copy. The texts follow the closest `lang` attribute (English and French built in), and update when it changes.
+- **Hint**: the "Copy" tooltip appears on hover (after 400 ms, so it does not flash) and on keyboard focus. It is not needed to understand the button: the name already says it.
+- **Text selection** is preserved: selecting part of the text with the mouse does not copy it.
+- **Visible focus**: a ring for keyboard navigation only (`:focus-visible`), and the underline becomes solid.
+- **Target size**: icon-only buttons are at least 24 × 24 px (WCAG 2.5.8). Inside a sentence, the target is the text itself (inline exception).
+- **Contrast**: the tooltip is `#fff` on `#1b1d22` (16:1) and `#16181d` on `#e6e8ec` in dark mode (14:1).
+- **Reduced motion**: with `prefers-reduced-motion: reduce`, icons and tooltip switch without animation.
+- **High contrast** (Windows, `forced-colors`): system colours, the tooltip gets a border.
+- **Disabled**: `aria-disabled="true"`, removed from the tab order.
+
+## How the copy works
+
+The component uses the asynchronous Clipboard API (`navigator.clipboard.writeText`). When it is missing (page served over plain HTTP, old browser) or refused, it falls back to a hidden `<textarea>` selected and copied with `document.execCommand('copy')`. The textarea is placed in the element's shadow root, so the fallback also works inside a modal `<dialog>` and gives the focus back afterwards. When both fail, the button shows the error state and fires `copy-error`.
+
+Browsers allow writing to the clipboard only during a user action: clicks and key presses on the button qualify, as do calls to `copy()` from your own `click` handler. A `copy()` call from a timer or after a network request may be refused (Safari, Firefox).
+
+## TypeScript
+
+`gc-copy-button.d.ts` sits next to the module and is picked up when you import it. `document.querySelector('gc-copy-button')` is then typed as `CopyButton | null`, and `addEventListener('copy-success', …)` receives a `CustomEvent<{ text: string }>`.
+
+## Browser support
+
+Current versions of Chrome/Edge, Firefox and Safari (2024 and later): Custom Elements, Shadow DOM, `ElementInternals` with ARIA reflection, `CustomStateSet` (`:state()`), `adoptedStyleSheets`, `light-dark()`, `color-mix()`.
+
+## Files
+
+- `gc-copy-button.js`: the component. The published file is a standalone ES module (the shared `gc-base` code is inlined at pack time): it is the only file to copy into a project, from npm or jsDelivr.
+- `demo.html`: demo of every variant, in English and French (`?lang=en` / `?lang=fr`).
+- `docs/preview.png`: screenshot used in the READMEs.
+- `test/`: Playwright tests (Chromium, Firefox, WebKit), with a fake clipboard.
+- `gc-copy-button.d.ts`, `custom-elements.json`, `vscode.html-custom-data.json`: types and editor metadata (the last two are generated by `npm run analyze`).
+- `index.html`: redirects to the demo.
+- `README.md` (this document), `README.fr.md` (French), `CHANGELOG.md`.
+
+## Development
+
+No build step. From the root of the monorepo:
+
+```sh
+npm install
+npx playwright test packages/gc-copy-button
+python -m http.server 8000   # then open http://localhost:8000/packages/gc-copy-button/demo.html
+```
+
+## License
+
+[MIT](LICENSE) © 2026 Chantraine.net

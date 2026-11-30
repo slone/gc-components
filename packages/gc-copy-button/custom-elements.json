@@ -1,0 +1,304 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "gc-copy-button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A button that copies a text to the clipboard: its own text by default, the\n`value` attribute, or the content of the element named by `for`.",
+          "name": "CopyButton",
+          "cssProperties": [
+            {
+              "description": "Text decoration of the text (shorthand).",
+              "name": "--copy-underline",
+              "default": "underline dotted 1px"
+            },
+            {
+              "description": "Text decoration on hover and focus.",
+              "name": "--copy-underline-hover",
+              "default": "underline solid 1px"
+            },
+            {
+              "description": "Distance between the text and its underline.",
+              "name": "--copy-underline-offset",
+              "default": "0.2em"
+            },
+            {
+              "description": "Size of the icon.",
+              "name": "--copy-icon-size",
+              "default": "0.9em"
+            },
+            {
+              "description": "Space between the text and the icon.",
+              "name": "--copy-icon-gap",
+              "default": "0.3em"
+            },
+            {
+              "description": "Colour of the icon at rest (defaults to the text colour).",
+              "name": "--copy-icon-color"
+            },
+            {
+              "description": "Text and icon colour on hover.",
+              "name": "--copy-hover-color"
+            },
+            {
+              "description": "Icon colour after a successful copy.",
+              "name": "--copy-success-color"
+            },
+            {
+              "description": "Icon and tooltip colour after a failed copy.",
+              "name": "--copy-error-color"
+            },
+            {
+              "description": "Focus ring colour.",
+              "name": "--copy-focus-color"
+            },
+            {
+              "description": "Tooltip background.",
+              "name": "--copy-tooltip-background"
+            },
+            {
+              "description": "Tooltip text colour.",
+              "name": "--copy-tooltip-color"
+            },
+            {
+              "description": "Animation duration.",
+              "name": "--copy-duration",
+              "default": "150ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The icon box (all three icons).",
+              "name": "icon"
+            },
+            {
+              "description": "The bubble that says \"Copy\", then \"Copied!\".",
+              "name": "tooltip"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The visible text. Copied unless `value` or `for` is set. May be empty (icon only).",
+              "name": ""
+            },
+            {
+              "description": "Replaces the copy icon.",
+              "name": "icon"
+            },
+            {
+              "description": "Replaces the check mark shown after a copy.",
+              "name": "success-icon"
+            },
+            {
+              "description": "Replaces the cross shown when the copy fails.",
+              "name": "error-icon"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerMessages",
+              "static": true,
+              "parameters": [
+                {
+                  "name": "lang",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "entries",
+                  "type": {
+                    "text": "{ copy?: string, copied?: string, failed?: string }"
+                  }
+                }
+              ],
+              "description": "Adds or overrides the built-in texts for a language, e.g.\n`CopyButton.registerMessages('de', { copy: 'Kopieren', copied: 'Kopiert!', failed: 'Kopieren fehlgeschlagen' })`.\nThe language comes from the closest `lang` attribute, else the browser."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "Text to copy instead of the element's own text. `null` when the attribute is absent.",
+              "type": {
+                "text": "string | null"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "htmlFor",
+              "description": "Id of the element to copy from (reflects the `for` attribute, as `<label>.htmlFor`).",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "icon",
+              "description": "Position of the icon: `end` (default), `start` or `none`.",
+              "type": {
+                "text": "'end' | 'start' | 'none'"
+              },
+              "attribute": "icon"
+            },
+            {
+              "kind": "field",
+              "name": "feedbackDuration",
+              "description": "How long, in milliseconds, the \"Copied!\" feedback stays.",
+              "type": {
+                "text": "number"
+              },
+              "default": "2000",
+              "attribute": "feedback-duration"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "description": "The element named by `for`, if any (in the same document or shadow root).",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "textToCopy",
+              "description": "The text that a copy would put on the clipboard right now.",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "copy",
+              "description": "Copies `textToCopy` to the clipboard, shows the feedback and fires\n`copy-success` or `copy-error`. Browsers only allow it during a user\naction (a click, a key press): call it from such an event handler.\nDoes nothing and resolves to `false` when the button is disabled.",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "requestUpdate",
+              "description": "Refreshes the accessible name, texts and states. Called automatically;\npublic so that a page can force it after changing something it cannot see."
+            }
+          ],
+          "events": [
+            {
+              "name": "copy-success",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The text was copied. `detail.text` is the copied text. Bubbles and is composed."
+            },
+            {
+              "name": "copy-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The text could not be copied. `detail.text`, `detail.error`. Bubbles and is composed."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Text to copy, instead of the element's own text.",
+              "fieldName": "value"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string"
+              },
+              "description": "Id of an element whose value (form fields) or text content is copied."
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The button cannot be used and is not focusable.",
+              "fieldName": "disabled",
+              "default": "false"
+            },
+            {
+              "name": "icon",
+              "type": {
+                "text": "'end' | 'start' | 'none'"
+              },
+              "description": "Position of the icon, or none. Defaults to end.",
+              "fieldName": "icon"
+            },
+            {
+              "type": {
+                "text": "number"
+              },
+              "description": "How long, in ms, the \"Copied!\" feedback stays. Defaults to 2000.",
+              "name": "feedback-duration",
+              "fieldName": "feedbackDuration",
+              "default": "2000"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "Shown for `feedback-duration` ms after a successful copy.",
+              "name": "copied"
+            },
+            {
+              "description": "Shown for `feedback-duration` ms after a failed copy.",
+              "name": "error"
+            },
+            {
+              "description": "The element has no text: only the icon is shown.",
+              "name": "icon-only"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "tagName": "gc-copy-button",
+          "customElement": true,
+          "summary": "Click or press Enter / Space to copy a text to the clipboard."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CopyButton",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "gc-copy-button.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gc-copy-button",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "gc-copy-button.js"
+          }
+        }
+      ]
+    }
+  ]
+}
