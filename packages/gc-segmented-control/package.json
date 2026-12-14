@@ -1,6 +1,6 @@
 {
   "name": "gc-segmented-control",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Accessible segmented control: a native, dependency-free, form-associated Custom Element.",
   "type": "module",
   "main": "gc-segmented-control.js",

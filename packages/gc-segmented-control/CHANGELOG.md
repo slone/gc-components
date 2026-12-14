@@ -2,6 +2,12 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] — 2026-12-14
+
+### Changed
+
+- First version published from GitHub Actions (`release.yml`) through npm trusted publishing, with a provenance statement. The component itself is unchanged.
+
 ## [0.1.0] — 2026-11-26
 
 ### Added

@@ -25,7 +25,7 @@ import 'gc-copy-button';
 Depuis le CDN jsDelivr (fixez une version en production) :
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/gc-copy-button@0.1.0/gc-copy-button.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/gc-copy-button@0.1.1/gc-copy-button.js"></script>
 ```
 
 Sans npm, il n’y a rien à construire. Copiez `gc-copy-button.js` depuis le paquet npm (ou jsDelivr) dans votre projet et importez-le comme module ES :

@@ -1,6 +1,6 @@
 {
   "name": "gc-otp-input",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Accessible verification code input (one-time password, OTP, PIN, 2FA code) with one box per character: paste, SMS autofill, form-associated, no dependency.",
   "type": "module",
   "main": "gc-otp-input.js",

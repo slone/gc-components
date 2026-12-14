@@ -1,6 +1,6 @@
 {
   "name": "gc-copy-button",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Accessible copy-to-clipboard button: a native, dependency-free Custom Element with visual and spoken feedback.",
   "type": "module",
   "main": "gc-copy-button.js",

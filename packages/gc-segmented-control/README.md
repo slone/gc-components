@@ -31,7 +31,7 @@ import 'gc-segmented-control';
 From the jsDelivr CDN (pin a version in production):
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/gc-segmented-control@0.1.0/gc-segmented-control.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/gc-segmented-control@0.1.1/gc-segmented-control.js"></script>
 ```
 
 Without npm, there is nothing to build. Copy `gc-segmented-control.js` from the npm package (or jsDelivr) into your project and import it as an ES module:

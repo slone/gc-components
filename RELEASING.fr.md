@@ -66,6 +66,8 @@ Sur <https://www.npmjs.com/package/gc-copy-button> → **Settings** → **Truste
 
 Enregistrer. Aucun jeton npm n’est stocké dans GitHub.
 
+**Dans les 48 heures**, publiez une version depuis `release.yml` (section B, par exemple une `0.1.1`) : npm ne garde un trusted publisher que si une vraie publication depuis la CI l’a validé. Sinon son statut passe à **Expired** : supprimez-le et recréez-le avec les mêmes valeurs, puis publiez dans les 48 heures.
+
 ### 7. Poser le tag et créer la GitHub Release
 
 ```sh
