@@ -64,16 +64,9 @@ Cela crée `packages/gc-rating` avec package.json, composant, types, README bili
 
 ## Publier une version
 
-Les versions sont indépendantes ; un tag `<paquet>@<version>` publie ce paquet.
+Les versions sont indépendantes ; un tag `<paquet>@<version>` publie ce paquet. La procédure pas à pas, y compris la première publication d’un nouveau paquet (à la main, car la publication de confiance npm exige que le paquet existe), est dans **[RELEASING.fr.md](RELEASING.fr.md)**.
 
-1. Mettre à jour le `CHANGELOG.md` du paquet, puis `npm version 1.5.0 -w packages/gc-toggle-switch --no-git-tag-version`.
-2. Commit, puis `git tag gc-toggle-switch@1.5.0 && git push origin main gc-toggle-switch@1.5.0`.
-3. `release.yml` vérifie que le tag correspond au `package.json`, rejoue la CI, publie sur npm avec provenance (une version avec un tiret part sous le dist-tag `next`) et crée une GitHub Release depuis le changelog. Un tag dont la version est déjà sur npm (les tags importés `gc-toggle-switch@1.x`) ne publie rien.
-
-Réglages à faire une fois :
-
-- **Publication de confiance npm**, par paquet : sur npmjs.com, réglages du paquet → *Trusted publisher* → GitHub Actions, dépôt `slone/gc-components`, workflow `release.yml`. Aucun jeton npm n'est stocké dans GitHub.
-- **GitHub Pages** : Settings → Pages → Source : *GitHub Actions*. `pages.yml` publie un catalogue sur <https://slone.github.io/gc-components/> et chaque démo sous `/<paquet>/`.
+Réglage à faire une fois : **GitHub Pages** : Settings → Pages → Source : *GitHub Actions*. `pages.yml` publie un catalogue sur <https://slone.github.io/gc-components/> et chaque démo sous `/<paquet>/`.
 
 ## Historique
 
