@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&lt;gc-combobox&gt; — demo</title>
+  <script type="module" src="./gc-combobox.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #16181d);
+      --fg: light-dark(#1b1d22, #e6e8ec);
+      --muted: light-dark(#5a606b, #a3a9b5);
+      --card: light-dark(#f5f6f8, #1f2229);
+      --border: light-dark(#d9dce2, #343842);
+      --code: light-dark(#eceef2, #2a2e37);
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    body { margin: 0; background: var(--bg); color: var(--fg); }
+    main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.6rem; margin: 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+    p.lead { color: var(--muted); margin: .25rem 0 1.5rem; }
+    code { background: var(--code); padding: .05em .35em; border-radius: .25em; font-size: .9em; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem 1.25rem; margin-block: 1rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; }
+    .item { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+    .note { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
+    .value { font-size: .9rem; color: var(--muted); }
+    .value output { font-family: ui-monospace, monospace; color: var(--fg); }
+    fieldset { border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem; margin: 0; }
+    legend { padding: 0 .35rem; }
+    form .grid { display: grid; grid-template-columns: max-content minmax(0, 18em); gap: 1rem; align-items: center; }
+    @media (max-width: 34rem) { form .grid { grid-template-columns: 1fr; gap: .4rem; } }
+    button { font: inherit; padding: .4rem .9rem; border-radius: .4rem; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid light-dark(#0b57d0, #a8c7fa); outline-offset: 2px; }
+    pre { background: var(--code); padding: .75rem; border-radius: .5rem; overflow: auto; margin: .75rem 0 0; min-height: 1.5em; }
+    #log { max-height: 10rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: .9rem; }
+    .toolbar label { color: var(--muted); margin-inline-end: .35rem; }
+    .wide { width: 20em; }
+
+    /* CSS-driven variants */
+    .pill { --combobox-radius: 999px; --combobox-padding: .45em 1em; --combobox-focus-color: light-dark(#8250df, #c297ff); --combobox-option-active-background: light-dark(#f1e8ff, #2a2140); }
+    .pill::part(popup) { border-radius: .9em; }
+    .underline { --combobox-radius: 0; --combobox-background: transparent; --combobox-border: none; }
+    .underline::part(field) { border-bottom: 2px solid light-dark(#8b8f98, #6b7079); box-shadow: none; }
+    .underline::part(field):focus-within { border-bottom-color: light-dark(#0b57d0, #a8c7fa); }
+    .highlight { --combobox-mark-background: light-dark(#fff3a3, #5c4d00); --combobox-mark-font-weight: inherit; }
+
+    /* Hides the option texts before the module loads (see README). */
+    gc-combobox:not(:defined) { display: inline-block; width: 16em; height: 2.4em; visibility: hidden; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>&lt;gc-combobox&gt;</h1>
+    <div class="toolbar">
+      <span><label for="langPicker" data-i18n="langGroup">Language</label>
+        <select id="langPicker"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select></span>
+      <span><label for="themePicker" data-i18n="themeGroup">Theme</label>
+        <select id="themePicker">
+          <option value="" data-i18n="themeSystem">System</option>
+          <option value="light" data-i18n="themeLight">Light</option>
+          <option value="dark" data-i18n="themeDark">Dark</option>
+        </select></span>
+    </div>
+  </header>
+  <p class="lead" data-i18n="lead">A text field with a list of options filtered as you type. Like a select, its value is one of the options; it is sent with forms and works with the keyboard and screen readers.</p>
+
+  <section>
+    <h2 data-i18n="cTitle">Choose a country</h2>
+    <div class="row">
+      <div class="item">
+        <label for="country" data-i18n="cLabel">Country</label>
+        <gc-combobox id="country" class="wide" value="FR" data-i18n-placeholder="cPh" placeholder="Search a country…"></gc-combobox>
+        <span class="value"><span data-i18n="valueIs">Value:</span> <output id="countryOut">FR</output></span>
+      </div>
+    </div>
+    <p class="note" data-i18n="cNote">About 250 countries, named in the page language with <code>Intl.DisplayNames</code> and given through the <code>options</code> property. Case and accents are ignored: try “eg”, “cote”, “united”. Arrow keys move, Enter chooses, Escape closes then clears.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="kTitle">Kinds of lists</h2>
+    <div class="row">
+      <div class="item">
+        <label for="k1" data-i18n="k1">Options in HTML (<code>&lt;option&gt;</code>)</label>
+        <gc-combobox id="k1">
+          <option value="apple" data-i18n="fApple">Apple</option>
+          <option value="apricot" data-i18n="fApricot">Apricot</option>
+          <option value="banana" data-i18n="fBanana">Banana</option>
+          <option value="blueberry" disabled data-i18n="fBlueberry">Blueberry (out of season)</option>
+          <option value="cherry" data-i18n="fCherry">Cherry</option>
+          <option value="clementine" data-i18n="fClementine">Clementine</option>
+          <option value="fig" data-i18n="fFig">Fig</option>
+          <option value="kiwi" data-i18n="fKiwi">Kiwi</option>
+          <option value="lemon" data-i18n="fLemon">Lemon</option>
+          <option value="mango" data-i18n="fMango">Mango</option>
+          <option value="pear" data-i18n="fPear">Pear</option>
+        </gc-combobox>
+      </div>
+      <div class="item">
+        <label for="k2" data-i18n="k2">Free text allowed (<code>allow-custom</code>)</label>
+        <gc-combobox id="k2" allow-custom data-i18n-placeholder="k2Ph" placeholder="Type or choose">
+          <option>Arial</option><option>Georgia</option><option>Helvetica</option><option>Inter</option>
+          <option>Roboto</option><option>Times New Roman</option><option>Verdana</option>
+        </gc-combobox>
+      </div>
+      <div class="item">
+        <label for="k3" data-i18n="k3">Starts with (<code>filter="starts-with"</code>)</label>
+        <gc-combobox id="k3" filter="starts-with">
+          <option>Bordeaux</option><option>Brest</option><option>Grenoble</option><option>Le Havre</option>
+          <option>Lille</option><option>Lyon</option><option>Marseille</option><option>Montpellier</option>
+          <option>Nantes</option><option>Nice</option><option>Paris</option><option>Rennes</option>
+          <option>Strasbourg</option><option>Toulouse</option>
+        </gc-combobox>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="rTitle">Search on a server</h2>
+    <div class="row">
+      <div class="item">
+        <label for="remote" data-i18n="rLabel">City (fake server, 600 ms)</label>
+        <gc-combobox id="remote" class="wide" filter="none" search-delay="250" data-i18n-placeholder="rPh" placeholder="Type 2 letters or more"></gc-combobox>
+        <span class="value"><span data-i18n="valueIs">Value:</span> <output id="remoteOut">—</output></span>
+      </div>
+    </div>
+    <p class="note" data-i18n="rNote">With <code>filter="none"</code>, the page filters: it listens to the <code>search</code> event (fired 250 ms after the last key here, <code>search-delay</code>), sets <code>loading</code>, asks the server, then sets <code>options</code>.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="sTitle">Styles</h2>
+    <div class="row">
+      <div class="item"><label for="s1" data-i18n="s1">Round, brand colour</label>
+        <gc-combobox id="s1" class="pill" value="kiwi"><option value="kiwi" data-i18n="fKiwi">Kiwi</option><option value="lemon" data-i18n="fLemon">Lemon</option><option value="mango" data-i18n="fMango">Mango</option></gc-combobox></div>
+      <div class="item"><label for="s2" data-i18n="s2">Underlined (<code>::part(field)</code>)</label>
+        <gc-combobox id="s2" class="underline"><option value="kiwi" data-i18n="fKiwi">Kiwi</option><option value="lemon" data-i18n="fLemon">Lemon</option><option value="mango" data-i18n="fMango">Mango</option></gc-combobox></div>
+      <div class="item"><label for="s3" data-i18n="s3">Highlighted matches</label>
+        <gc-combobox id="s3" class="highlight"><option value="kiwi" data-i18n="fKiwi">Kiwi</option><option value="lemon" data-i18n="fLemon">Lemon</option><option value="mango" data-i18n="fMango">Mango</option></gc-combobox></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="dTitle">Disabled and read-only</h2>
+    <div class="row">
+      <div class="item"><label for="d1" data-i18n="d1"><code>disabled</code></label>
+        <gc-combobox id="d1" disabled value="lemon"><option value="lemon" data-i18n="fLemon">Lemon</option></gc-combobox></div>
+      <div class="item"><label for="d2" data-i18n="d2"><code>readonly</code> (can be copied)</label>
+        <gc-combobox id="d2" readonly value="lemon"><option value="lemon" data-i18n="fLemon">Lemon</option></gc-combobox></div>
+      <fieldset id="fs">
+        <legend data-i18n="fsLegend">Fieldset</legend>
+        <gc-combobox data-i18n-label="fsL" aria-label="In the fieldset"><option value="kiwi" data-i18n="fKiwi">Kiwi</option><option value="pear" data-i18n="fPear">Pear</option></gc-combobox>
+      </fieldset>
+      <label><input type="checkbox" id="fsToggle"> <span data-i18n="fsToggle">Disable the fieldset</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="fTitle">In a form</h2>
+    <form id="form">
+      <div class="grid">
+        <label for="f1" data-i18n="f1">Fruit (<code>name="fruit"</code>, <code>required</code>)</label>
+        <gc-combobox id="f1" name="fruit" required>
+          <option value="apple" data-i18n="fApple">Apple</option>
+          <option value="banana" data-i18n="fBanana">Banana</option>
+          <option value="cherry" data-i18n="fCherry">Cherry</option>
+          <option value="pear" data-i18n="fPear">Pear</option>
+        </gc-combobox>
+        <label for="f2" data-i18n="f2">Size (<code>name="size"</code>, <code>&lt;option selected&gt;</code>)</label>
+        <gc-combobox id="f2" name="size">
+          <option value="s">S</option><option value="m" selected>M</option><option value="l">L</option><option value="xl">XL</option>
+        </gc-combobox>
+      </div>
+      <p class="row" style="gap:.5rem; margin:1rem 0 0">
+        <button type="submit" data-i18n="submit">Submit</button>
+        <button type="reset" data-i18n="reset">Reset</button>
+      </p>
+      <p class="note" data-i18n="fNote">The form receives the value of the option (<code>cherry</code>), not its label. Enter on a closed list submits, as in a text field. Without a choice, the browser shows its message and the field turns red.</p>
+      <p class="note" data-i18n="sent">Submitted data (FormData):</p>
+      <pre id="formOut">—</pre>
+    </form>
+  </section>
+
+  <section>
+    <h2 data-i18n="logTitle">Event log</h2>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+</main>
+
+<script type="module">
+  import './gc-combobox.js';
+
+  // ---- Translations --------------------------------------------------------
+  const I18N = {
+    en: {
+      title: '<gc-combobox> — demo',
+      langGroup: 'Language', themeGroup: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
+      lead: 'A text field with a list of options filtered as you type. Like a select, its value is one of the options; it is sent with forms and works with the keyboard and screen readers.',
+      valueIs: 'Value:',
+      cTitle: 'Choose a country', cLabel: 'Country', cPh: 'Search a country…',
+      cNote: 'About 250 countries, named in the page language with <code>Intl.DisplayNames</code> and given through the <code>options</code> property. Case and accents are ignored: try “eg”, “cote”, “united”. Arrow keys move, Enter chooses, Escape closes then clears.',
+      kTitle: 'Kinds of lists', k1: 'Options in HTML (<code>&lt;option&gt;</code>)', k2: 'Free text allowed (<code>allow-custom</code>)', k2Ph: 'Type or choose',
+      k3: 'Starts with (<code>filter="starts-with"</code>)',
+      fApple: 'Apple', fApricot: 'Apricot', fBanana: 'Banana', fBlueberry: 'Blueberry (out of season)', fCherry: 'Cherry', fClementine: 'Clementine',
+      fFig: 'Fig', fKiwi: 'Kiwi', fLemon: 'Lemon', fMango: 'Mango', fPear: 'Pear',
+      rTitle: 'Search on a server', rLabel: 'City (fake server, 600 ms)', rPh: 'Type 2 letters or more',
+      rNote: 'With <code>filter="none"</code>, the page filters: it listens to the <code>search</code> event (fired 250 ms after the last key here, <code>search-delay</code>), sets <code>loading</code>, asks the server, then sets <code>options</code>.',
+      sTitle: 'Styles', s1: 'Round, brand colour', s2: 'Underlined (<code>::part(field)</code>)', s3: 'Highlighted matches',
+      dTitle: 'Disabled and read-only', d1: '<code>disabled</code>', d2: '<code>readonly</code> (can be copied)',
+      fsLegend: 'Fieldset', fsL: 'In the fieldset', fsToggle: 'Disable the fieldset',
+      fTitle: 'In a form', f1: 'Fruit (<code>name="fruit"</code>, <code>required</code>)', f2: 'Size (<code>name="size"</code>, <code>&lt;option selected&gt;</code>)',
+      submit: 'Submit', reset: 'Reset',
+      fNote: 'The form receives the value of the option (<code>cherry</code>), not its label. Enter on a closed list submits, as in a text field. Without a choice, the browser shows its message and the field turns red.',
+      sent: 'Submitted data (FormData):', wasReset: '— (form reset)', logTitle: 'Event log',
+    },
+    fr: {
+      title: '<gc-combobox> — démonstration',
+      langGroup: 'Langue', themeGroup: 'Thème', themeSystem: 'Système', themeLight: 'Clair', themeDark: 'Sombre',
+      lead: 'Un champ texte avec une liste d’options filtrée pendant la saisie. Comme un select, sa valeur est l’une des options ; elle part avec le formulaire, et tout fonctionne au clavier et avec un lecteur d’écran.',
+      valueIs: 'Valeur :',
+      cTitle: 'Choisir un pays', cLabel: 'Pays', cPh: 'Rechercher un pays…',
+      cNote: 'Environ 250 pays, nommés dans la langue de la page avec <code>Intl.DisplayNames</code> et fournis par la propriété <code>options</code>. La casse et les accents sont ignorés : essayez « eg », « cote », « etats ». Les flèches déplacent, Entrée choisit, Échap ferme puis efface.',
+      kTitle: 'Types de listes', k1: 'Options en HTML (<code>&lt;option&gt;</code>)', k2: 'Texte libre accepté (<code>allow-custom</code>)', k2Ph: 'Tapez ou choisissez',
+      k3: 'Commence par (<code>filter="starts-with"</code>)',
+      fApple: 'Pomme', fApricot: 'Abricot', fBanana: 'Banane', fBlueberry: 'Myrtille (hors saison)', fCherry: 'Cerise', fClementine: 'Clémentine',
+      fFig: 'Figue', fKiwi: 'Kiwi', fLemon: 'Citron', fMango: 'Mangue', fPear: 'Poire',
+      rTitle: 'Recherche sur un serveur', rLabel: 'Ville (faux serveur, 600 ms)', rPh: 'Tapez au moins 2 lettres',
+      rNote: 'Avec <code>filter="none"</code>, c’est la page qui filtre : elle écoute l’événement <code>search</code> (envoyé ici 250 ms après la dernière touche, <code>search-delay</code>), met <code>loading</code>, interroge le serveur, puis remplit <code>options</code>.',
+      sTitle: 'Styles', s1: 'Arrondi, couleur de marque', s2: 'Souligné (<code>::part(field)</code>)', s3: 'Correspondances surlignées',
+      dTitle: 'Désactivé et lecture seule', d1: '<code>disabled</code>', d2: '<code>readonly</code> (copiable)',
+      fsLegend: 'Fieldset', fsL: 'Dans le fieldset', fsToggle: 'Désactiver le fieldset',
+      fTitle: 'Dans un formulaire', f1: 'Fruit (<code>name="fruit"</code>, <code>required</code>)', f2: 'Taille (<code>name="size"</code>, <code>&lt;option selected&gt;</code>)',
+      submit: 'Envoyer', reset: 'Réinitialiser',
+      fNote: 'Le formulaire reçoit la valeur de l’option (<code>cherry</code>), pas son libellé. Entrée sur une liste fermée envoie le formulaire, comme dans un champ texte. Sans choix, le navigateur affiche son message et le champ passe au rouge.',
+      sent: 'Données envoyées (FormData) :', wasReset: '— (formulaire réinitialisé)', logTitle: 'Journal des événements',
+    },
+  };
+
+  let lang = 'en';
+  const t = (key) => I18N[lang][key] ?? I18N.en[key] ?? key;
+  const langPicker = document.getElementById('langPicker');
+
+  function readLang() {
+    const fromUrl = new URLSearchParams(location.search).get('lang');
+    if (fromUrl in I18N) return fromUrl;
+    try { const saved = localStorage.getItem('gc-combobox-demo-lang'); if (saved in I18N) return saved; } catch {}
+    return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = lang; // also switches the built-in messages of the fields
+    document.title = t('title');
+    // Translations are static strings from this file (trusted), some with <code> markup.
+    for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
+    for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+    for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+    fillCountries();
+    langPicker.value = lang;
+    try { localStorage.setItem('gc-combobox-demo-lang', lang); } catch {}
+  }
+
+  // ---- Countries, named in the page language --------------------------------
+  const country = document.getElementById('country');
+  const REGIONS = [];
+  for (let a = 65; a <= 90; a++) {
+    for (let b = 65; b <= 90; b++) REGIONS.push(String.fromCharCode(a, b));
+  }
+  function fillCountries() {
+    const names = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' });
+    const options = [];
+    const seen = new Set();
+    for (const code of REGIONS) {
+      let name;
+      try { name = names.of(code); } catch { continue; }
+      // Keep real countries: skip unknown codes and groupings (EU, UN, QO…).
+      if (!name || name === code || /^(EU|EZ|UN|QO|XA|XB|ZZ|AA|QM|QN|QP|QQ|QR|QS|QT|QU|QV|QW|QX|QY|QZ|XK)$/.test(code)) continue;
+      if (seen.has(name)) continue; // aliases, such as UK for GB
+      seen.add(name);
+      options.push({ value: code, label: name });
+    }
+    options.sort((x, y) => x.label.localeCompare(y.label, lang));
+    country.options = options;
+  }
+  country.addEventListener('change', () => { document.getElementById('countryOut').textContent = country.value || '—'; });
+
+  langPicker.addEventListener('change', () => applyLang(langPicker.value));
+  applyLang(readLang());
+
+  // ---- Theme ---------------------------------------------------------------
+  document.getElementById('themePicker').addEventListener('change', (e) => {
+    const theme = e.target.value;
+    if (theme) document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+  });
+
+  // ---- Remote search (fake server) ------------------------------------------
+  const CITIES = [
+    ['75056', 'Paris'], ['13055', 'Marseille'], ['69123', 'Lyon'], ['31555', 'Toulouse'], ['06088', 'Nice'],
+    ['44109', 'Nantes'], ['34172', 'Montpellier'], ['67482', 'Strasbourg'], ['33063', 'Bordeaux'], ['59350', 'Lille'],
+    ['35238', 'Rennes'], ['51454', 'Reims'], ['42218', 'Saint-Étienne'], ['76351', 'Le Havre'], ['83137', 'Toulon'],
+    ['38185', 'Grenoble'], ['21231', 'Dijon'], ['49007', 'Angers'], ['30189', 'Nîmes'], ['69266', 'Villeurbanne'],
+    ['63113', 'Clermont-Ferrand'], ['72181', 'Le Mans'], ['13001', 'Aix-en-Provence'], ['29019', 'Brest'], ['37261', 'Tours'],
+    ['80021', 'Amiens'], ['87085', 'Limoges'], ['74010', 'Annecy'], ['66136', 'Perpignan'], ['57463', 'Metz'],
+    ['25056', 'Besançon'], ['45234', 'Orléans'], ['76540', 'Rouen'], ['68224', 'Mulhouse'], ['14118', 'Caen'],
+    ['54395', 'Nancy'], ['64445', 'Pau'], ['17300', 'La Rochelle'], ['84007', 'Avignon'], ['62193', 'Calais'],
+    ['56121', 'Lorient'], ['64102', 'Bayonne'], ['86194', 'Poitiers'], ['18033', 'Bourges'], ['73065', 'Chambéry'],
+  ];
+  const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const fakeServer = (query) => new Promise((resolve) => setTimeout(() => {
+    const q = fold(query.trim());
+    resolve(CITIES.filter(([, name]) => fold(name).includes(q)).map(([value, label]) => ({ value, label: `${label} (${value.slice(0, 2)})` })));
+  }, 600));
+
+  const remote = document.getElementById('remote');
+  let lastQuery = '';
+  remote.addEventListener('search', async (e) => {
+    const query = e.detail.query;
+    lastQuery = query;
+    if (query.trim().length < 2) { remote.options = []; remote.loading = false; return; }
+    remote.loading = true;
+    const results = await fakeServer(query);
+    if (query !== lastQuery) return; // an older answer, arriving late
+    remote.options = results;
+    remote.loading = false;
+  });
+  remote.addEventListener('change', () => { document.getElementById('remoteOut').textContent = remote.value || '—'; });
+
+  // ---- Event log -----------------------------------------------------------
+  const log = document.getElementById('log');
+  const line = (s) => { log.textContent = `${s}\n${log.textContent}`.slice(0, 4000); };
+  const describe = (el) => el.id || el.getAttribute('aria-label') || el.name || 'gc-combobox';
+  for (const type of ['change', 'search']) {
+    document.addEventListener(type, (e) => {
+      if (e.target.localName !== 'gc-combobox') return;
+      line(`${type.padEnd(7)} ${describe(e.target)} → ${JSON.stringify(type === 'search' ? e.detail.query : e.target.value)}`);
+    });
+  }
+
+  // ---- Fieldset ------------------------------------------------------------
+  document.getElementById('fsToggle').addEventListener('change', (e) => {
+    document.getElementById('fs').disabled = e.target.checked;
+  });
+
+  // ---- Form ----------------------------------------------------------------
+  const form = document.getElementById('form');
+  const out = document.getElementById('formOut');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    out.textContent = [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('\n');
+  });
+  form.addEventListener('reset', () => { out.textContent = t('wasReset'); });
+</script>
+</body>
+</html>

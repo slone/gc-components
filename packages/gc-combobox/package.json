@@ -1,0 +1,59 @@
+{
+  "name": "gc-combobox",
+  "version": "0.1.0",
+  "description": "Accessible combobox (autocomplete, filterable select, typeahead): a text field with a list of options filtered as you type, form-associated, no dependency.",
+  "type": "module",
+  "main": "gc-combobox.js",
+  "module": "gc-combobox.js",
+  "types": "gc-combobox.d.ts",
+  "customElements": "custom-elements.json",
+  "exports": {
+    ".": {
+      "types": "./gc-combobox.d.ts",
+      "default": "./gc-combobox.js"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./vscode.html-custom-data.json": "./vscode.html-custom-data.json"
+  },
+  "files": [
+    "gc-combobox.js",
+    "gc-combobox.d.ts",
+    "custom-elements.json",
+    "vscode.html-custom-data.json",
+    "README.fr.md"
+  ],
+  "scripts": {
+    "analyze": "cem analyze --config ../../custom-elements-manifest.config.mjs",
+    "prepack": "npm run analyze && node ../../tools/pack.mjs prepack",
+    "postpack": "node ../../tools/pack.mjs postpack"
+  },
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "combobox",
+    "autocomplete",
+    "typeahead",
+    "autosuggest",
+    "select",
+    "filterable-select",
+    "searchable-select",
+    "dropdown",
+    "listbox",
+    "datalist",
+    "gc-combobox",
+    "form-associated",
+    "accessibility",
+    "a11y"
+  ],
+  "author": "Chantraine.net",
+  "license": "MIT",
+  "homepage": "https://github.com/slone/gc-components/tree/main/packages/gc-combobox#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slone/gc-components.git",
+    "directory": "packages/gc-combobox"
+  },
+  "bugs": {
+    "url": "https://github.com/slone/gc-components/issues"
+  }
+}

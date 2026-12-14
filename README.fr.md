@@ -10,6 +10,7 @@ Composants web accessibles, sans framework ni dépendance à l'exécution : des 
 | [`<gc-segmented-control>`](packages/gc-segmented-control/README.fr.md) | [`gc-segmented-control`](https://www.npmjs.com/package/gc-segmented-control) | [démo](https://slone.github.io/gc-components/gc-segmented-control/?lang=fr) |
 | [`<gc-copy-button>`](packages/gc-copy-button/README.fr.md) | [`gc-copy-button`](https://www.npmjs.com/package/gc-copy-button) | [démo](https://slone.github.io/gc-components/gc-copy-button/?lang=fr) |
 | [`<gc-otp-input>`](packages/gc-otp-input/README.fr.md) | [`gc-otp-input`](https://www.npmjs.com/package/gc-otp-input) | [démo](https://slone.github.io/gc-components/gc-otp-input/?lang=fr) |
+| [`<gc-combobox>`](packages/gc-combobox/README.fr.md) | [`gc-combobox`](https://www.npmjs.com/package/gc-combobox) | [démo](https://slone.github.io/gc-components/gc-combobox/?lang=fr) |
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/gc-toggle-switch@1/gc-toggle-switch.js"></script>
@@ -28,6 +29,7 @@ packages/
   gc-segmented-control/
   gc-copy-button/
   gc-otp-input/
+  gc-combobox/
 custom-elements-manifest.config.mjs
 playwright.config.js
 tools/                pack (intégration de gc-base), publication, site, nouveau composant
