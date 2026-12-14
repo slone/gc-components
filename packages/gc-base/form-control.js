@@ -48,14 +48,18 @@ export function FormControlMixin(Base) {
     }
 
     /**
-     * @param {boolean} valueMissing
-     * @param {string} message Message of the valueMissing error.
+     * @param {boolean | ValidityStateFlags} flags `true` for valueMissing, or
+     *   the validity flags (`{ tooShort: true }`…). False or empty: valid.
+     * @param {string} message Message of the error.
      * @param {HTMLElement} [anchor] Element the browser points to when reporting.
      */
-    [applyValidity](valueMissing, message, anchor) {
+    [applyValidity](flags, message, anchor) {
       const i = this[internals];
+      const errors = typeof flags === 'object' && flags
+        ? Object.fromEntries(Object.entries(flags).filter(([, on]) => on))
+        : flags ? { valueMissing: true } : {};
       if (this.#customValidity) i.setValidity({ customError: true }, this.#customValidity, anchor);
-      else if (valueMissing) i.setValidity({ valueMissing: true }, message, anchor);
+      else if (Object.keys(errors).length) i.setValidity(errors, message, anchor);
       else i.setValidity({});
     }
 

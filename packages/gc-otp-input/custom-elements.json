@@ -1,0 +1,556 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "gc-otp-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "An accessible, form-associated input for one-time codes: verification code,\nPIN, 2FA code (OTP). One box per character; typing moves to the next box,\nBackspace goes back, a pasted or autofilled code fills every box.",
+          "name": "OtpInput",
+          "cssProperties": [
+            {
+              "description": "Width of a box (in units of --otp-font-size).",
+              "name": "--otp-box-width",
+              "default": "1.65em"
+            },
+            {
+              "description": "Height of a box.",
+              "name": "--otp-box-height",
+              "default": "2.1em"
+            },
+            {
+              "description": "Gap between two boxes.",
+              "name": "--otp-gap",
+              "default": "0.5em"
+            },
+            {
+              "description": "Gap on each side of a separator.",
+              "name": "--otp-group-gap",
+              "default": "0.75em"
+            },
+            {
+              "description": "Size of the characters (and of the boxes).",
+              "name": "--otp-font-size",
+              "default": "1.5em"
+            },
+            {
+              "description": "Font of the characters.",
+              "name": "--otp-font-family"
+            },
+            {
+              "description": "Corner radius of a box.",
+              "name": "--otp-radius",
+              "default": "0.3em"
+            },
+            {
+              "description": "Border of a box (shorthand).",
+              "name": "--otp-border"
+            },
+            {
+              "description": "Colour of the separator.",
+              "name": "--otp-border-color"
+            },
+            {
+              "description": "Border colour of a filled box.",
+              "name": "--otp-filled-border-color"
+            },
+            {
+              "description": "Background of a box.",
+              "name": "--otp-background"
+            },
+            {
+              "description": "Colour of the characters.",
+              "name": "--otp-color"
+            },
+            {
+              "description": "Colour of the placeholder character.",
+              "name": "--otp-placeholder-color"
+            },
+            {
+              "description": "Border and caret colour of the current box.",
+              "name": "--otp-active-color"
+            },
+            {
+              "description": "Border colour when the code is invalid, after the user left the field.",
+              "name": "--otp-error-color"
+            },
+            {
+              "description": "Animation duration.",
+              "name": "--otp-duration",
+              "default": "150ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The row of boxes.",
+              "name": "boxes"
+            },
+            {
+              "description": "Each box. Filled ones also have the part box-filled, the current one box-active.",
+              "name": "box"
+            },
+            {
+              "description": "A box that holds a character.",
+              "name": "box-filled"
+            },
+            {
+              "description": "The box where the next character goes (or the selected one).",
+              "name": "box-active"
+            },
+            {
+              "description": "The separator between two groups (group-size).",
+              "name": "separator"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerMessages",
+              "static": true,
+              "parameters": [
+                {
+                  "name": "lang",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "entries",
+                  "type": {
+                    "text": "{ label?: string, hintDigits?: string, hintChars?: string, valueMissing?: string, tooShortDigits?: string, tooShortChars?: string }"
+                  }
+                }
+              ],
+              "description": "Adds or overrides the built-in texts for a language, e.g.\n`OtpInput.registerMessages('de', { label: 'Bestätigungscode', hintDigits: '{n}-stelliger Code' })`.\n`{n}` is replaced by the length. The language comes from the closest `lang` attribute, else the browser."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The code. Setting it keeps only the allowed characters, up to `length`, and fires no event.",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "description": "Value restored by form.reset() (the `value` attribute).",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "length",
+              "description": "Number of characters (1 to 12).",
+              "type": {
+                "text": "number"
+              },
+              "default": "6",
+              "reflects": true,
+              "attribute": "length"
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "'numeric' | 'alphanumeric'"
+              },
+              "default": "'numeric'",
+              "reflects": true,
+              "attribute": "mode"
+            },
+            {
+              "kind": "field",
+              "name": "pattern",
+              "description": "Regular expression for one character (e.g. \"[0-9A-F]\"), or \"\" for the characters of `mode`.",
+              "type": {
+                "text": "string"
+              },
+              "reflects": true,
+              "attribute": "pattern"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "masked",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "masked"
+            },
+            {
+              "kind": "field",
+              "name": "groupSize",
+              "description": "Boxes per group, with a separator between groups; 0 for no separator.",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "reflects": true,
+              "attribute": "group-size"
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "reflects": true,
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "autosubmit",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "autosubmit"
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "default": "'one-time-code'",
+              "reflects": true,
+              "attribute": "autocomplete"
+            },
+            {
+              "kind": "field",
+              "name": "complete",
+              "description": "True when every box is filled.",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "'gc-otp-input'"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "description": "Empties the field and focuses it. Fires no event."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the whole code, as input.select()."
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "reflects": true,
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "description": "An empty string clears the custom error.",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The user changed the code. Bubbles and is composed."
+            },
+            {
+              "name": "complete",
+              "type": {
+                "text": "CustomEvent<{ value: string }>"
+              },
+              "description": "The user filled the last box (typing, paste or autofill). Bubbles, composed and cancelable: preventDefault() stops autosubmit."
+            },
+            {
+              "description": "The field lost the focus after the user changed the code. Bubbles.",
+              "name": "change"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The code. Also sets the default value used by form.reset().",
+              "fieldName": "value"
+            },
+            {
+              "name": "length",
+              "type": {
+                "text": "number"
+              },
+              "description": "Number of characters. Defaults to 6 (1 to 12).",
+              "fieldName": "length",
+              "default": "6"
+            },
+            {
+              "name": "mode",
+              "type": {
+                "text": "'numeric' | 'alphanumeric'"
+              },
+              "description": "Allowed characters and on-screen keyboard. Defaults to numeric.",
+              "fieldName": "mode",
+              "default": "'numeric'"
+            },
+            {
+              "name": "pattern",
+              "type": {
+                "text": "string"
+              },
+              "description": "Regular expression that one character must match, e.g. \"[0-9A-F]\". Overrides the characters of mode.",
+              "fieldName": "pattern"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the field.",
+              "fieldName": "disabled",
+              "default": "false"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The form is invalid while the code is empty.",
+              "fieldName": "required",
+              "default": "false"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The code can be focused and copied, not changed. Property: readOnly."
+            },
+            {
+              "name": "masked",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows bullets instead of the characters, like a password (PIN).",
+              "fieldName": "masked",
+              "default": "false"
+            },
+            {
+              "name": "group-size",
+              "type": {
+                "text": "number"
+              },
+              "description": "Puts a separator after every group of that many boxes, e.g. 3 for \"123–456\".",
+              "fieldName": "groupSize",
+              "default": "0"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "A character shown in the empty boxes, e.g. \"○\" or \"-\".",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "string"
+              },
+              "description": "Autofill hint of the field. Defaults to one-time-code (SMS codes on iOS and macOS, password managers).",
+              "fieldName": "autocomplete",
+              "default": "'one-time-code'"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Field name in the form.",
+              "name": "name",
+              "fieldName": "name",
+              "default": "\"\""
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Submits the form as soon as the code is complete.",
+              "name": "autosubmit",
+              "fieldName": "autosubmit",
+              "default": "false"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "Every box is filled.",
+              "name": "complete"
+            },
+            {
+              "description": "The code is invalid and the user has left the field (or the form was submitted), like :user-invalid.",
+              "name": "invalid"
+            },
+            {
+              "description": "The field is disabled (attribute or disabled fieldset).",
+              "name": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "tagName": "gc-otp-input",
+          "customElement": true,
+          "summary": "Verification code (OTP, PIN, 2FA) input with one box per character, submitted with forms."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "OtpInput",
+          "declaration": {
+            "name": "OtpInput",
+            "module": "gc-otp-input.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gc-otp-input",
+          "declaration": {
+            "name": "OtpInput",
+            "module": "gc-otp-input.js"
+          }
+        }
+      ]
+    }
+  ]
+}

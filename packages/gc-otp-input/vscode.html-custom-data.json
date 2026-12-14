@@ -1,0 +1,82 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "gc-otp-input",
+      "description": "An accessible, form-associated input for one-time codes: verification code,\nPIN, 2FA code (OTP). One box per character; typing moves to the next box,\nBackspace goes back, a pasted or autofilled code fills every box.",
+      "attributes": [
+        {
+          "name": "value",
+          "description": "The code. Also sets the default value used by form.reset()."
+        },
+        {
+          "name": "length",
+          "description": "Number of characters. Defaults to 6 (1 to 12)."
+        },
+        {
+          "name": "mode",
+          "description": "Allowed characters and on-screen keyboard. Defaults to numeric.",
+          "values": [
+            {
+              "name": "numeric"
+            },
+            {
+              "name": "alphanumeric"
+            }
+          ]
+        },
+        {
+          "name": "pattern",
+          "description": "Regular expression that one character must match, e.g. \"[0-9A-F]\". Overrides the characters of mode."
+        },
+        {
+          "name": "disabled",
+          "description": "Disables the field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "The form is invalid while the code is empty.",
+          "valueSet": "v"
+        },
+        {
+          "name": "readonly",
+          "description": "The code can be focused and copied, not changed. Property: readOnly.",
+          "valueSet": "v"
+        },
+        {
+          "name": "masked",
+          "description": "Shows bullets instead of the characters, like a password (PIN).",
+          "valueSet": "v"
+        },
+        {
+          "name": "group-size",
+          "description": "Puts a separator after every group of that many boxes, e.g. 3 for \"123–456\"."
+        },
+        {
+          "name": "placeholder",
+          "description": "A character shown in the empty boxes, e.g. \"○\" or \"-\"."
+        },
+        {
+          "name": "autocomplete",
+          "description": "Autofill hint of the field. Defaults to one-time-code (SMS codes on iOS and macOS, password managers)."
+        },
+        {
+          "name": "name",
+          "description": "Field name in the form."
+        },
+        {
+          "name": "autosubmit",
+          "description": "Submits the form as soon as the code is complete.",
+          "valueSet": "v"
+        }
+      ],
+      "references": [
+        {
+          "name": "Documentation",
+          "url": "https://github.com/slone/gc-components/tree/main/packages/gc-otp-input#readme"
+        }
+      ]
+    }
+  ]
+}
