@@ -45,4 +45,16 @@ test.describe('gc-base', () => {
     expect((await internals(el)).ariaDisabled).toBe('true');
     expect(await page.evaluate(() => [...new FormData(document.forms[0])])).toEqual([]);
   });
+
+  test('applyValidity: other validity flags than valueMissing', async ({ page, mount }) => {
+    await mount(`<demo-control aria-label="Demo"></demo-control>`);
+    const result = await page.locator('demo-control').evaluate(async (el) => {
+      const { applyValidity } = await import('/packages/gc-base/form-control.js');
+      el[applyValidity]({ valueMissing: false, tooShort: true }, 'Too short');
+      const a = [el.validity.tooShort, el.validity.valueMissing, el[Object.getOwnPropertySymbols(el).find((s) => s.description === 'internals')]?.validationMessage];
+      el[applyValidity]({ tooShort: false }, 'x');
+      return [...a, el.validity.valid];
+    });
+    expect(result).toEqual([true, false, 'Too short', true]);
+  });
 });

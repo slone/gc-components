@@ -1,0 +1,61 @@
+{
+  "name": "gc-otp-input",
+  "version": "0.1.0",
+  "description": "Accessible verification code input (one-time password, OTP, PIN, 2FA code) with one box per character: paste, SMS autofill, form-associated, no dependency.",
+  "type": "module",
+  "main": "gc-otp-input.js",
+  "module": "gc-otp-input.js",
+  "types": "gc-otp-input.d.ts",
+  "customElements": "custom-elements.json",
+  "exports": {
+    ".": {
+      "types": "./gc-otp-input.d.ts",
+      "default": "./gc-otp-input.js"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./vscode.html-custom-data.json": "./vscode.html-custom-data.json"
+  },
+  "files": [
+    "gc-otp-input.js",
+    "gc-otp-input.d.ts",
+    "custom-elements.json",
+    "vscode.html-custom-data.json",
+    "README.fr.md"
+  ],
+  "scripts": {
+    "analyze": "cem analyze --config ../../custom-elements-manifest.config.mjs",
+    "prepack": "npm run analyze && node ../../tools/pack.mjs prepack",
+    "postpack": "node ../../tools/pack.mjs postpack"
+  },
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "otp",
+    "otp-input",
+    "one-time-password",
+    "one-time-code",
+    "verification-code",
+    "code-input",
+    "pin",
+    "pin-input",
+    "2fa",
+    "mfa",
+    "two-factor",
+    "code-de-verification",
+    "gc-otp-input",
+    "form-associated",
+    "accessibility",
+    "a11y"
+  ],
+  "author": "Chantraine.net",
+  "license": "MIT",
+  "homepage": "https://github.com/slone/gc-components/tree/main/packages/gc-otp-input#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slone/gc-components.git",
+    "directory": "packages/gc-otp-input"
+  },
+  "bugs": {
+    "url": "https://github.com/slone/gc-components/issues"
+  }
+}

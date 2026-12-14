@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&lt;gc-otp-input&gt; — demo</title>
+  <script type="module" src="./gc-otp-input.js"></script>
+  <!-- Only for the "copy the test code" chips of this page. -->
+  <script type="module" src="../gc-copy-button/gc-copy-button.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #16181d);
+      --fg: light-dark(#1b1d22, #e6e8ec);
+      --muted: light-dark(#5a606b, #a3a9b5);
+      --card: light-dark(#f5f6f8, #1f2229);
+      --border: light-dark(#d9dce2, #343842);
+      --code: light-dark(#eceef2, #2a2e37);
+      --ok: light-dark(#1a7f37, #3fb950);
+      --err: light-dark(#c62828, #ff8a80);
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    body { margin: 0; background: var(--bg); color: var(--fg); }
+    main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.6rem; margin: 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+    p.lead { color: var(--muted); margin: .25rem 0 1.5rem; }
+    code { background: var(--code); padding: .05em .35em; border-radius: .25em; font-size: .9em; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem 1.25rem; margin-block: 1rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; }
+    .item { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+    .note { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
+    fieldset { border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem; margin: 0; }
+    legend { padding: 0 .35rem; }
+    form .grid { display: grid; grid-template-columns: max-content auto; gap: 1rem; align-items: center; }
+    button { font: inherit; padding: .4rem .9rem; border-radius: .4rem; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+    button:focus-visible, select:focus-visible { outline: 2px solid light-dark(#0b57d0, #a8c7fa); outline-offset: 2px; }
+    pre { background: var(--code); padding: .75rem; border-radius: .5rem; overflow: auto; margin: .75rem 0 0; min-height: 1.5em; }
+    #log { max-height: 10rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: .9rem; }
+    .toolbar label { color: var(--muted); margin-inline-end: .35rem; }
+    .chip { padding: .05em .45em; border-radius: .35em; background: var(--code); font-family: ui-monospace, monospace; --copy-underline: none; --copy-underline-hover: none; }
+
+    /* The verification card */
+    .verify { max-width: 26rem; text-align: center; margin-inline: auto; padding: 1.25rem 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--bg); }
+    .verify h3 { margin: .25rem 0; font-size: 1.25rem; }
+    .verify p { margin: .25rem 0 1rem; color: var(--muted); }
+    .verify .msg { min-height: 1.5em; margin: .75rem 0 0; font-weight: 600; }
+    .verify .msg.ok { color: var(--ok); }
+    .verify .msg.err { color: var(--err); }
+    .verify gc-otp-input:state(complete):not(:state(invalid)) { --otp-filled-border-color: var(--ok); }
+
+    /* CSS-driven variants */
+    .big { --otp-font-size: 2.25em; }
+    .small { --otp-font-size: 1.1em; --otp-gap: .3em; }
+    .underline { --otp-radius: 0; --otp-background: transparent; --otp-gap: .75em; }
+    .underline::part(box) { border-width: 0 0 2px; }
+    .underline::part(box-active) { box-shadow: none; }
+    .pill { --otp-radius: 999px; --otp-box-width: 2em; --otp-active-color: light-dark(#8250df, #c297ff); --otp-background: light-dark(#f6f0ff, #2a2140); --otp-border: 1.5px solid light-dark(#d6c4f4, #54407a); }
+    .bold::part(box-filled) { font-weight: 700; background: light-dark(#e8f0fe, #1f2a44); }
+
+    /* Reserves the space before the module loads (see README). */
+    gc-otp-input:not(:defined) { display: inline-block; min-height: 3.15em; min-width: 18em; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>&lt;gc-otp-input&gt;</h1>
+    <div class="toolbar">
+      <span><label for="langPicker" data-i18n="langGroup">Language</label>
+        <select id="langPicker"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select></span>
+      <span><label for="themePicker" data-i18n="themeGroup">Theme</label>
+        <select id="themePicker">
+          <option value="" data-i18n="themeSystem">System</option>
+          <option value="light" data-i18n="themeLight">Light</option>
+          <option value="dark" data-i18n="themeDark">Dark</option>
+        </select></span>
+    </div>
+  </header>
+  <p class="lead" data-i18n="lead">Verification code input (one-time password, PIN, 2FA code): one box per character, typing moves to the next box, a pasted or autofilled code fills every box.</p>
+
+  <section>
+    <h2 data-i18n="vTitle">Two-step verification</h2>
+    <form class="verify" id="verify">
+      <h3 data-i18n="vHeading">Check your phone</h3>
+      <p data-i18n="vText">Enter the 6-digit code we sent to •• •• •• •• 42.</p>
+      <gc-otp-input id="vcode" name="code" required autosubmit data-i18n-label="vLabel" aria-label="Verification code"></gc-otp-input>
+      <p class="msg" id="vmsg" role="status"></p>
+    </form>
+    <p class="note"><span data-i18n="vNote">The right code is</span> <gc-copy-button class="chip">123456</gc-copy-button>. <span data-i18n="vNote2">Copy it and paste it anywhere in the boxes, or type it: the form is sent as soon as the last box is filled (<code>autosubmit</code>). A wrong code is reported with <code>setCustomValidity()</code>.</span></p>
+  </section>
+
+  <section>
+    <h2 data-i18n="kTitle">Kinds of codes</h2>
+    <div class="row">
+      <div class="item">
+        <label for="k1" data-i18n="k1">6 digits (default, <code>&lt;label for&gt;</code>)</label>
+        <gc-otp-input id="k1"></gc-otp-input>
+      </div>
+      <div class="item">
+        <label for="k2" data-i18n="k2">Groups of 3 (<code>group-size="3"</code>)</label>
+        <gc-otp-input id="k2" group-size="3"></gc-otp-input>
+      </div>
+      <div class="item">
+        <label for="k3" data-i18n="k3">4-digit PIN, hidden (<code>masked</code>)</label>
+        <gc-otp-input id="k3" length="4" masked></gc-otp-input>
+      </div>
+      <div class="item">
+        <label for="k4" data-i18n="k4">Backup code, letters and digits (<code>mode="alphanumeric"</code>)</label>
+        <gc-otp-input id="k4" mode="alphanumeric" length="8" group-size="4" class="small"></gc-otp-input>
+      </div>
+      <div class="item">
+        <label for="k5" data-i18n="k5">Hexadecimal (<code>pattern="[0-9A-Fa-f]"</code>), placeholder</label>
+        <gc-otp-input id="k5" pattern="[0-9A-Fa-f]" length="5" placeholder="○"></gc-otp-input>
+      </div>
+    </div>
+    <p class="note" data-i18n="kNote">Arrow keys, Home and End move between the boxes; a click goes to a box; typing over a filled box replaces its character; Backspace goes back. On phones, the numeric keyboard opens and iOS offers the code received by SMS.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="sTitle">Styles</h2>
+    <div class="row">
+      <div class="item"><span data-i18n="sBig">Large (<code>--otp-font-size</code>)</span>
+        <gc-otp-input class="big" length="4" value="20" data-i18n-label="sBigL" aria-label="Large"></gc-otp-input></div>
+      <div class="item"><span data-i18n="sUnder">Underlined (<code>::part(box)</code>)</span>
+        <gc-otp-input class="underline" value="482" data-i18n-label="sUnderL" aria-label="Underlined"></gc-otp-input></div>
+      <div class="item"><span data-i18n="sPill">Round, brand colour</span>
+        <gc-otp-input class="pill" length="4" value="7" data-i18n-label="sPillL" aria-label="Round"></gc-otp-input></div>
+      <div class="item"><span data-i18n="sBold">Filled boxes (<code>::part(box-filled)</code>)</span>
+        <gc-otp-input class="bold" value="1234" data-i18n-label="sBoldL" aria-label="Filled boxes"></gc-otp-input></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="dTitle">Disabled and read-only</h2>
+    <div class="row">
+      <div class="item"><span data-i18n="d1"><code>disabled</code></span>
+        <gc-otp-input disabled value="123" data-i18n-label="d1L" aria-label="Disabled"></gc-otp-input></div>
+      <div class="item"><span data-i18n="d2"><code>readonly</code> (can be copied)</span>
+        <gc-otp-input readonly value="987654" data-i18n-label="d2L" aria-label="Read-only"></gc-otp-input></div>
+      <fieldset id="fs">
+        <legend data-i18n="fsLegend">Fieldset</legend>
+        <gc-otp-input length="4" data-i18n-label="fsL" aria-label="In the fieldset"></gc-otp-input>
+      </fieldset>
+      <label><input type="checkbox" id="fsToggle"> <span data-i18n="fsToggle">Disable the fieldset</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="fTitle">In a form</h2>
+    <form id="form">
+      <div class="grid">
+        <label for="f1" data-i18n="f1">Code (<code>name="code"</code>, <code>required</code>)</label>
+        <gc-otp-input id="f1" name="code" required></gc-otp-input>
+        <label for="f2" data-i18n="f2">PIN (<code>name="pin"</code>, default <code>12</code>)</label>
+        <gc-otp-input id="f2" name="pin" length="4" value="12" masked></gc-otp-input>
+      </div>
+      <p class="row" style="gap:.5rem; margin:1rem 0 0">
+        <button type="submit" data-i18n="submit">Submit</button>
+        <button type="reset" data-i18n="reset">Reset</button>
+      </p>
+      <p class="note" data-i18n="fNote">Enter submits, as in a text field. An empty or incomplete code is invalid: the browser shows its message and the boxes turn red.</p>
+      <p class="note" data-i18n="sent">Submitted data (FormData):</p>
+      <pre id="formOut">—</pre>
+    </form>
+  </section>
+
+  <section>
+    <h2 data-i18n="logTitle">Event log</h2>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+</main>
+
+<script type="module">
+  import './gc-otp-input.js';
+
+  // ---- Translations --------------------------------------------------------
+  const I18N = {
+    en: {
+      title: '<gc-otp-input> — demo',
+      langGroup: 'Language', themeGroup: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
+      lead: 'Verification code input (one-time password, PIN, 2FA code): one box per character, typing moves to the next box, a pasted or autofilled code fills every box.',
+      vTitle: 'Two-step verification', vHeading: 'Check your phone', vText: 'Enter the 6-digit code we sent to •• •• •• •• 42.',
+      vLabel: 'Verification code', vNote: 'The right code is',
+      vNote2: 'Copy it and paste it anywhere in the boxes, or type it: the form is sent as soon as the last box is filled (<code>autosubmit</code>). A wrong code is reported with <code>setCustomValidity()</code>.',
+      vChecking: 'Checking…', vOk: 'Code accepted. Welcome back!', vWrong: 'Incorrect code. Check the SMS and try again.',
+      kTitle: 'Kinds of codes', k1: '6 digits (default, <code>&lt;label for&gt;</code>)', k2: 'Groups of 3 (<code>group-size="3"</code>)',
+      k3: '4-digit PIN, hidden (<code>masked</code>)', k4: 'Backup code, letters and digits (<code>mode="alphanumeric"</code>)',
+      k5: 'Hexadecimal (<code>pattern="[0-9A-Fa-f]"</code>), placeholder',
+      kNote: 'Arrow keys, Home and End move between the boxes; a click goes to a box; typing over a filled box replaces its character; Backspace goes back. On phones, the numeric keyboard opens and iOS offers the code received by SMS.',
+      sTitle: 'Styles', sBig: 'Large (<code>--otp-font-size</code>)', sBigL: 'Large', sUnder: 'Underlined (<code>::part(box)</code>)', sUnderL: 'Underlined',
+      sPill: 'Round, brand colour', sPillL: 'Round', sBold: 'Filled boxes (<code>::part(box-filled)</code>)', sBoldL: 'Filled boxes',
+      dTitle: 'Disabled and read-only', d1: '<code>disabled</code>', d1L: 'Disabled', d2: '<code>readonly</code> (can be copied)', d2L: 'Read-only',
+      fsLegend: 'Fieldset', fsL: 'In the fieldset', fsToggle: 'Disable the fieldset',
+      fTitle: 'In a form', f1: 'Code (<code>name="code"</code>, <code>required</code>)', f2: 'PIN (<code>name="pin"</code>, default <code>12</code>)',
+      submit: 'Submit', reset: 'Reset',
+      fNote: 'Enter submits, as in a text field. An empty or incomplete code is invalid: the browser shows its message and the boxes turn red.',
+      sent: 'Submitted data (FormData):', wasReset: '— (form reset)', logTitle: 'Event log',
+    },
+    fr: {
+      title: '<gc-otp-input> — démonstration',
+      langGroup: 'Langue', themeGroup: 'Thème', themeSystem: 'Système', themeLight: 'Clair', themeDark: 'Sombre',
+      lead: 'Saisie de code de vérification (mot de passe à usage unique, code PIN, double authentification) : une case par caractère, le curseur passe à la case suivante, un code collé ou rempli automatiquement remplit toutes les cases.',
+      vTitle: 'Validation en deux étapes', vHeading: 'Consultez votre téléphone', vText: 'Saisissez le code à 6 chiffres envoyé au •• •• •• •• 42.',
+      vLabel: 'Code de vérification', vNote: 'Le bon code est',
+      vNote2: 'Copiez-le et collez-le dans n’importe quelle case, ou tapez-le : le formulaire part dès que la dernière case est remplie (<code>autosubmit</code>). Un code erroné est signalé avec <code>setCustomValidity()</code>.',
+      vChecking: 'Vérification…', vOk: 'Code accepté. Bon retour parmi nous !', vWrong: 'Code incorrect. Vérifiez le SMS et réessayez.',
+      kTitle: 'Types de codes', k1: '6 chiffres (par défaut, <code>&lt;label for&gt;</code>)', k2: 'Groupes de 3 (<code>group-size="3"</code>)',
+      k3: 'Code PIN à 4 chiffres, masqué (<code>masked</code>)', k4: 'Code de secours, lettres et chiffres (<code>mode="alphanumeric"</code>)',
+      k5: 'Hexadécimal (<code>pattern="[0-9A-Fa-f]"</code>), caractère d’attente',
+      kNote: 'Les flèches, Début et Fin passent d’une case à l’autre ; un clic va dans une case ; taper sur une case remplie remplace son caractère ; Retour arrière revient en arrière. Sur téléphone, le clavier numérique s’ouvre et iOS propose le code reçu par SMS.',
+      sTitle: 'Styles', sBig: 'Grand (<code>--otp-font-size</code>)', sBigL: 'Grand', sUnder: 'Souligné (<code>::part(box)</code>)', sUnderL: 'Souligné',
+      sPill: 'Arrondi, couleur de marque', sPillL: 'Arrondi', sBold: 'Cases remplies (<code>::part(box-filled)</code>)', sBoldL: 'Cases remplies',
+      dTitle: 'Désactivé et lecture seule', d1: '<code>disabled</code>', d1L: 'Désactivé', d2: '<code>readonly</code> (copiable)', d2L: 'Lecture seule',
+      fsLegend: 'Fieldset', fsL: 'Dans le fieldset', fsToggle: 'Désactiver le fieldset',
+      fTitle: 'Dans un formulaire', f1: 'Code (<code>name="code"</code>, <code>required</code>)', f2: 'PIN (<code>name="pin"</code>, défaut <code>12</code>)',
+      submit: 'Envoyer', reset: 'Réinitialiser',
+      fNote: 'Entrée envoie le formulaire, comme dans un champ texte. Un code vide ou incomplet est invalide : le navigateur affiche son message et les cases passent au rouge.',
+      sent: 'Données envoyées (FormData) :', wasReset: '— (formulaire réinitialisé)', logTitle: 'Journal des événements',
+    },
+  };
+
+  let lang = 'en';
+  const t = (key) => I18N[lang][key] ?? I18N.en[key] ?? key;
+  const langPicker = document.getElementById('langPicker');
+
+  function readLang() {
+    const fromUrl = new URLSearchParams(location.search).get('lang');
+    if (fromUrl in I18N) return fromUrl;
+    try { const saved = localStorage.getItem('gc-otp-input-demo-lang'); if (saved in I18N) return saved; } catch {}
+    return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = lang; // also switches the built-in name, hint and messages of the fields
+    document.title = t('title');
+    // Translations are static strings from this file (trusted), some with <code> markup.
+    for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
+    for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+    langPicker.value = lang;
+    try { localStorage.setItem('gc-otp-input-demo-lang', lang); } catch {}
+  }
+  langPicker.addEventListener('change', () => applyLang(langPicker.value));
+  applyLang(readLang());
+
+  // ---- Theme ---------------------------------------------------------------
+  document.getElementById('themePicker').addEventListener('change', (e) => {
+    const theme = e.target.value;
+    if (theme) document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+  });
+
+  // ---- Two-step verification -------------------------------------------------
+  const verify = document.getElementById('verify');
+  const vcode = document.getElementById('vcode');
+  const vmsg = document.getElementById('vmsg');
+  verify.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    vmsg.className = 'msg';
+    vmsg.textContent = t('vChecking');
+    vcode.disabled = true;
+    await new Promise((r) => setTimeout(r, 600)); // pretend to ask the server
+    vcode.disabled = false;
+    if (vcode.value === '123456') {
+      vmsg.className = 'msg ok';
+      vmsg.textContent = t('vOk');
+    } else {
+      vmsg.className = 'msg err';
+      vmsg.textContent = t('vWrong');
+      vcode.setCustomValidity(t('vWrong'));
+      vcode.clear();
+    }
+  });
+  // A new attempt clears the server error.
+  vcode.addEventListener('input', () => {
+    vcode.setCustomValidity('');
+    if (vmsg.classList.contains('err')) { vmsg.className = 'msg'; vmsg.textContent = ''; }
+  });
+
+  // ---- Event log -----------------------------------------------------------
+  const log = document.getElementById('log');
+  const line = (s) => { log.textContent = `${s}\n${log.textContent}`.slice(0, 4000); };
+  const describe = (el) => el.id || el.getAttribute('aria-label') || el.name || 'gc-otp-input';
+  for (const type of ['change', 'complete']) {
+    document.addEventListener(type, (e) => {
+      if (e.target.localName !== 'gc-otp-input') return;
+      line(`${type.padEnd(9)} ${describe(e.target)} → ${JSON.stringify(e.target.masked ? '•'.repeat(e.target.value.length) : e.target.value)}`);
+    });
+  }
+
+  // ---- Fieldset ------------------------------------------------------------
+  document.getElementById('fsToggle').addEventListener('change', (e) => {
+    document.getElementById('fs').disabled = e.target.checked;
+  });
+
+  // ---- Form ----------------------------------------------------------------
+  const form = document.getElementById('form');
+  const out = document.getElementById('formOut');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    out.textContent = [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('\n');
+  });
+  form.addEventListener('reset', () => { out.textContent = t('wasReset'); });
+</script>
+</body>
+</html>
