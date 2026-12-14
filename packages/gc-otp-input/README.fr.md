@@ -25,7 +25,7 @@ import 'gc-otp-input';
 Depuis le CDN jsDelivr (fixez une version en production) :
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/gc-otp-input@0.1.0/gc-otp-input.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/gc-otp-input@0.1.1/gc-otp-input.js"></script>
 ```
 
 Sans npm, il n’y a rien à construire : copiez `gc-otp-input.js` depuis le paquet npm (ou jsDelivr) dans votre projet et chargez-le comme module ES. Le module ne définit `<gc-otp-input>` qu’une fois, même s’il est importé plusieurs fois.

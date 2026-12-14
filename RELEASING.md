@@ -66,6 +66,8 @@ On <https://www.npmjs.com/package/gc-copy-button> → **Settings** → **Trusted
 
 Save. No npm token is stored in GitHub.
 
+**Within 48 hours**, publish one version from `release.yml` (section B, e.g. a `0.1.1`): npm only keeps a trusted publisher that a real CI publish has validated. Otherwise its status turns to **Expired**: delete it and create it again, with the same values, then publish within 48 hours.
+
 ### 7. Push the tag and create the GitHub Release
 
 ```sh
