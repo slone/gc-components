@@ -97,7 +97,11 @@ test.describe('paste', () => {
   const paste = (page, text) => page.locator('gc-otp-input input').evaluate((input, text) => {
     const data = new DataTransfer();
     data.setData('text/plain', text);
-    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true, composed: true }));
+    // Firefox ignores the clipboardData of the ClipboardEvent constructor:
+    // attach the DataTransfer as an own property.
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true });
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    input.dispatchEvent(event);
   }, text);
 
   test('a whole code fills every box, whatever surrounds it', async ({ page, mount }) => {
