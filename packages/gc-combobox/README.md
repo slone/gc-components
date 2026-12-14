@@ -25,7 +25,7 @@ import 'gc-combobox';
 From the jsDelivr CDN (pin a version in production):
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/gc-combobox@0.1.0/gc-combobox.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/gc-combobox@0.1.1/gc-combobox.js"></script>
 ```
 
 Without npm, there is nothing to build: copy `gc-combobox.js` from the npm package (or jsDelivr) into your project and load it as an ES module. The module defines `<gc-combobox>` only once, even if it is imported several times.
