@@ -1,0 +1,73 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "gc-combobox",
+      "description": "An accessible, form-associated combobox: a text field with a list of\noptions that is filtered as the user types. Like a `<select>`, its value is\none of the options; with `allow-custom`, it can also be any text.",
+      "attributes": [
+        {
+          "name": "value",
+          "description": "Value of the selected option (or the text, with allow-custom). Also sets the default value used by form.reset()."
+        },
+        {
+          "name": "placeholder",
+          "description": "Text shown in the empty field."
+        },
+        {
+          "name": "disabled",
+          "description": "Disables the field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "The form is invalid while no option is selected (no text, with allow-custom).",
+          "valueSet": "v"
+        },
+        {
+          "name": "readonly",
+          "description": "The value can be focused and copied, not changed. Property: readOnly.",
+          "valueSet": "v"
+        },
+        {
+          "name": "allow-custom",
+          "description": "Accepts any text, not only the options, like an input with a datalist.",
+          "valueSet": "v"
+        },
+        {
+          "name": "filter",
+          "description": "How options are matched against the text. \"none\" shows every option: the page filters them itself (remote search). Defaults to contains.",
+          "values": [
+            {
+              "name": "contains"
+            },
+            {
+              "name": "starts-with"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "loading",
+          "description": "Shows \"Loading…\" in the list and marks it busy, while the page fetches options.",
+          "valueSet": "v"
+        },
+        {
+          "name": "name",
+          "description": "Field name in the form."
+        },
+        {
+          "name": "search-delay",
+          "description": "Delay in milliseconds, after typing, before the search event. Defaults to 300."
+        }
+      ],
+      "references": [
+        {
+          "name": "Documentation",
+          "url": "https://github.com/slone/gc-components/tree/main/packages/gc-combobox#readme"
+        }
+      ]
+    }
+  ]
+}

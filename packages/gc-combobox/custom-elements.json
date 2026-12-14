@@ -1,0 +1,575 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "gc-combobox.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "An accessible, form-associated combobox: a text field with a list of\noptions that is filtered as the user types. Like a `<select>`, its value is\none of the options; with `allow-custom`, it can also be any text.",
+          "name": "Combobox",
+          "cssProperties": [
+            {
+              "description": "Corner radius of the field and of the list.",
+              "name": "--combobox-radius",
+              "default": "0.375em"
+            },
+            {
+              "description": "Border of the field (shorthand).",
+              "name": "--combobox-border"
+            },
+            {
+              "description": "Background of the field.",
+              "name": "--combobox-background"
+            },
+            {
+              "description": "Text colour.",
+              "name": "--combobox-color"
+            },
+            {
+              "description": "Padding of the text field.",
+              "name": "--combobox-padding",
+              "default": "0.45em 0.6em"
+            },
+            {
+              "description": "Colour of the placeholder and of the list message.",
+              "name": "--combobox-placeholder-color"
+            },
+            {
+              "description": "Colour of the arrow.",
+              "name": "--combobox-icon-color"
+            },
+            {
+              "description": "Border colour of the focused field and colour of the check mark.",
+              "name": "--combobox-focus-color"
+            },
+            {
+              "description": "Border colour when the value is invalid, after the user left the field.",
+              "name": "--combobox-error-color"
+            },
+            {
+              "description": "Background of the list.",
+              "name": "--combobox-popup-background"
+            },
+            {
+              "description": "Border colour of the list.",
+              "name": "--combobox-popup-border-color"
+            },
+            {
+              "description": "Shadow of the list.",
+              "name": "--combobox-popup-shadow"
+            },
+            {
+              "description": "Maximum height of the list.",
+              "name": "--combobox-max-height",
+              "default": "18em"
+            },
+            {
+              "description": "Padding of an option.",
+              "name": "--combobox-option-padding",
+              "default": "0.4em 0.6em"
+            },
+            {
+              "description": "Background of the highlighted option.",
+              "name": "--combobox-option-active-background"
+            },
+            {
+              "description": "Background of the matching text.",
+              "name": "--combobox-mark-background",
+              "default": "transparent"
+            },
+            {
+              "description": "Weight of the matching text.",
+              "name": "--combobox-mark-font-weight",
+              "default": "700"
+            },
+            {
+              "description": "Animation duration.",
+              "name": "--combobox-duration",
+              "default": "120ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The box around the text field and the arrow.",
+              "name": "field"
+            },
+            {
+              "description": "The text field.",
+              "name": "input"
+            },
+            {
+              "description": "The arrow that opens the list.",
+              "name": "toggle"
+            },
+            {
+              "description": "The popup that holds the list and its message.",
+              "name": "popup"
+            },
+            {
+              "description": "The list of options.",
+              "name": "listbox"
+            },
+            {
+              "description": "Each option. Also option-active (highlighted by the keyboard or the pointer), option-selected and option-disabled.",
+              "name": "option"
+            },
+            {
+              "description": "The highlighted option.",
+              "name": "option-active"
+            },
+            {
+              "description": "The option that is the value.",
+              "name": "option-selected"
+            },
+            {
+              "description": "An option that cannot be chosen.",
+              "name": "option-disabled"
+            },
+            {
+              "description": "The part of an option label that matches the text.",
+              "name": "mark"
+            },
+            {
+              "description": "The check mark of the selected option.",
+              "name": "check"
+            },
+            {
+              "description": "\"No results\" or \"Loading…\".",
+              "name": "message"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerMessages",
+              "static": true,
+              "parameters": [
+                {
+                  "name": "lang",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "entries",
+                  "type": {
+                    "text": "{ resultsOne?: string, resultsOther?: string, noResults?: string, loading?: string, valueMissing?: string, valueMissingCustom?: string }"
+                  }
+                }
+              ],
+              "description": "Adds or overrides the built-in texts for a language, e.g.\n`Combobox.registerMessages('de', { noResults: 'Keine Treffer', resultsOther: '{n} Treffer' })`.\nThe language comes from the closest `lang` attribute, else the browser."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "Value of the selected option (\"\" when none), or the text with allow-custom.\nSetting it fires no event. A value that matches no option is kept (its\noptions may come later, from a server); the field then shows the value itself.",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "description": "Value restored by form.reset(): the `value` attribute, else the value of\nthe first `<option selected>`.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "description": "The options, as `{ value, label, disabled }` objects. By default they are\nread from the `<option>` children. Setting an array replaces them (the\nchildren are then ignored); setting null goes back to the children.",
+              "type": {
+                "text": "ComboboxOption[]"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "description": "The text in the field (the label of the selected option, or what the user typed).",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "selectedOption",
+              "description": "The selected option, or null (no value, or a value that matches no option).",
+              "type": {
+                "text": "ComboboxOption | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "reflects": true,
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "allowCustom",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "allow-custom"
+            },
+            {
+              "kind": "field",
+              "name": "filter",
+              "type": {
+                "text": "'contains' | 'starts-with' | 'none'"
+              },
+              "default": "'contains'",
+              "reflects": true,
+              "attribute": "filter"
+            },
+            {
+              "kind": "field",
+              "name": "searchDelay",
+              "description": "Milliseconds between the last keystroke and the search event.",
+              "type": {
+                "text": "number"
+              },
+              "default": "300",
+              "reflects": true,
+              "attribute": "search-delay"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "description": "True while the list is shown. Setting it opens or closes the list.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "'gc-combobox'"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "showPicker",
+              "description": "Opens the list, as `<input>.showPicker()`."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "description": "Empties the field (no value) and focuses it. Fires no event."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Selects the text of the field, as input.select()."
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "reflects": true,
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "reflects": true,
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "description": "An empty string clears the custom error.",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "toggle",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The list opened or closed (see the `open` property). Does not bubble."
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The value changed by a user action. Bubbles and is composed."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "The value changed by a user action: when an option is chosen, or when the field loses the focus (allow-custom). Bubbles."
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ query: string }>"
+              },
+              "description": "The user typed; fired after search-delay. Bubbles and is composed. Use it to load options from a server.",
+              "name": "search"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Value of the selected option (or the text, with allow-custom). Also sets the default value used by form.reset().",
+              "fieldName": "value"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "description": "Text shown in the empty field.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the field.",
+              "fieldName": "disabled",
+              "default": "false"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The form is invalid while no option is selected (no text, with allow-custom).",
+              "fieldName": "required",
+              "default": "false"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The value can be focused and copied, not changed. Property: readOnly."
+            },
+            {
+              "name": "allow-custom",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Accepts any text, not only the options, like an input with a datalist.",
+              "fieldName": "allowCustom",
+              "default": "false"
+            },
+            {
+              "name": "filter",
+              "type": {
+                "text": "'contains' | 'starts-with' | 'none'"
+              },
+              "description": "How options are matched against the text. \"none\" shows every option: the page filters them itself (remote search). Defaults to contains.",
+              "fieldName": "filter",
+              "default": "'contains'"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows \"Loading…\" in the list and marks it busy, while the page fetches options.",
+              "fieldName": "loading",
+              "default": "false"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Field name in the form.",
+              "name": "name",
+              "fieldName": "name",
+              "default": "\"\""
+            },
+            {
+              "type": {
+                "text": "number"
+              },
+              "description": "Delay in milliseconds, after typing, before the search event. Defaults to 300.",
+              "name": "search-delay",
+              "fieldName": "searchDelay",
+              "default": "300"
+            }
+          ],
+          "cssStates": [
+            {
+              "description": "The list is shown.",
+              "name": "open"
+            },
+            {
+              "description": "The value is invalid and the user has left the field (or the form was submitted), like :user-invalid.",
+              "name": "invalid"
+            },
+            {
+              "description": "The field is disabled (attribute or disabled fieldset).",
+              "name": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "tagName": "gc-combobox",
+          "customElement": true,
+          "summary": "Text field with a filterable list of options (autocomplete), submitted with forms."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Combobox",
+          "declaration": {
+            "name": "Combobox",
+            "module": "gc-combobox.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "gc-combobox",
+          "declaration": {
+            "name": "Combobox",
+            "module": "gc-combobox.js"
+          }
+        }
+      ]
+    }
+  ]
+}
