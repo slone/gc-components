@@ -649,11 +649,19 @@ export class SegmentedControl extends FormControlMixin(HTMLElement) {
     const s = selected.getBoundingClientRect();
     if (!t.width || !s.width) return; // not rendered (display: none)
 
+    // getBoundingClientRect() includes the transforms of the ancestors (a menu
+    // panel in scale(1.2) while it is closed, say), and a ResizeObserver does not
+    // fire when they change. Measure in the control's own CSS pixels, so that the
+    // indicator stays right once the transform is gone. offsetWidth is rounded:
+    // under a pixel of difference means no scale.
+    const sx = Math.abs(t.width - track.offsetWidth) < 1 ? 1 : t.width / track.offsetWidth;
+    const sy = Math.abs(t.height - track.offsetHeight) < 1 ? 1 : t.height / track.offsetHeight;
+
     if (!animate) track.classList.remove('animate');
-    track.style.setProperty('--_ix', `${s.left - t.left - track.clientLeft}px`);
-    track.style.setProperty('--_iy', `${s.top - t.top - track.clientTop}px`);
-    track.style.setProperty('--_iw', `${s.width}px`);
-    track.style.setProperty('--_ih', `${s.height}px`);
+    track.style.setProperty('--_ix', `${(s.left - t.left) / sx - track.clientLeft}px`);
+    track.style.setProperty('--_iy', `${(s.top - t.top) / sy - track.clientTop}px`);
+    track.style.setProperty('--_iw', `${s.width / sx}px`);
+    track.style.setProperty('--_ih', `${s.height / sy}px`);
     track.classList.add('has-selection');
 
     if (!animate) {

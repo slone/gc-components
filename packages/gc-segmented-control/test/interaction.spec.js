@@ -101,4 +101,18 @@ test.describe('indicator', () => {
       return [Math.round(i.left - s.left), Math.round(i.width - s.width), Math.round(i.top - s.top)];
     })).toEqual([0, 0, 0]);
   });
+
+  test('stays under the selected segment when a scaled ancestor goes back to scale 1', async ({ page, mount }) => {
+    // A menu panel in scale(1.2) while closed: the control is measured scaled,
+    // and nothing measures it again when the transform goes away.
+    await mount(`<div id="panel" style="transform: scale(1.5); transform-origin: 0 0">${BASIC}</div>`);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.evaluate(() => { document.getElementById('panel').style.transform = 'none'; });
+    await expect.poll(() => page.locator('gc-segmented-control').evaluate((el) => {
+      const i = el.shadowRoot.querySelector('.indicator').getBoundingClientRect();
+      const s = el.selectedSegment.getBoundingClientRect();
+      // `|| 0`: a tiny negative difference rounds to -0, which toEqual tells from 0.
+      return [i.left - s.left, i.width - s.width, i.top - s.top, i.height - s.height].map((d) => Math.round(d) || 0);
+    })).toEqual([0, 0, 0, 0]);
+  });
 });

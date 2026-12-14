@@ -4,9 +4,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.1.1] — 2026-12-14
 
+### Fixed
+
+- The selection indicator was too large and misplaced when the control was measured inside a scaled ancestor (a menu panel in `transform: scale(1.2)` while closed, for instance), and stayed so once the transform was gone, until the next selection. It is now measured in the control's own CSS pixels.
+
 ### Changed
 
-- First version published from GitHub Actions (`release.yml`) through npm trusted publishing, with a provenance statement. The component itself is unchanged.
+- First version published from GitHub Actions (`release.yml`) through npm trusted publishing, with a provenance statement.
 
 ## [0.1.0] — 2026-11-26
 
